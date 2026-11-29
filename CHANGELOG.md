@@ -6,6 +6,12 @@ Hapbeat Studio の変更履歴。形式は [Keep a Changelog](https://keepachang
 - **最新版** `https://studio.hapbeat.com/` は master の package.json バージョンを表示。
 - **凍結版** `https://studio.hapbeat.com/vX.Y/` は `vX.Y.Z` タグ push 時に作成（マイナー単位）。
 
+## [Unreleased]
+
+### Changed（変更）
+- テンプレートのクリップを、分類別の 92 本（`sine-tones` `impact` `hand-ui` `shot-charge` `loop` `creature` `showcase-kit`）に並べ直した。クリップごとに、使っているデモ・位置・出どころのタグと説明を付け、出どころは `public/library/SOURCES.md` に書いた。取り込んだクリップのメモには説明が入るので、検索と詳細の表示で使える。新しい作業フォルダでは `template/` だけを開き、分類のフォルダは閉じたままにする
+- `fps-sample` のクリップと、`showcase-kit` の一部のクリップ（`z2_door_rattle` `z5_shot_light` `z5_shot_heavy` `z5_tar_hit_heavy`）をテンプレートから外した。既に取り込んだクリップは作業フォルダに残るので、不要なら OS で削除する
+
 ## [1.0.0] - 2026-11-06
 
 ### Added（追加）

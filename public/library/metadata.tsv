@@ -1,11 +1,93 @@
 filename	name	description	tags	event_id
-sine-tones/20hz.wav	20 Hz	1s 正弦波テストトーン (20 Hz)	sine,tone	sine-tones.20hz
-sine-tones/31_5hz.wav	31.5 Hz	1s 正弦波テストトーン (31.5 Hz)	sine,tone	sine-tones.31_5hz
-sine-tones/40hz.wav	40 Hz	1s 正弦波テストトーン (40 Hz)	sine,tone	sine-tones.40hz
-sine-tones/50hz.wav	50 Hz	1s 正弦波テストトーン (50 Hz)	sine,tone	sine-tones.50hz
-sine-tones/63hz.wav	63 Hz	1s 正弦波テストトーン (63 Hz)	sine,tone	sine-tones.63hz
-sine-tones/80hz.wav	80 Hz	1s 正弦波テストトーン (80 Hz) — urgent 既定	sine,tone	sine-tones.80hz
-sine-tones/100hz.wav	100 Hz	1s 正弦波テストトーン (100 Hz)	sine,tone	sine-tones.100hz
-sine-tones/125hz.wav	125 Hz	1s 正弦波テストトーン (125 Hz)	sine,tone	sine-tones.125hz
-sine-tones/160hz.wav	160 Hz	1s 正弦波テストトーン (160 Hz) — calm 既定	sine,tone	sine-tones.160hz
-sine-tones/200hz.wav	200 Hz	1s 正弦波テストトーン (200 Hz)	sine,tone	sine-tones.200hz
+sine-tones/20hz.wav	20 Hz	1s 正弦波テストトーン (20 Hz)	sine,tone,generated	sine-tones.20hz
+sine-tones/31_5hz.wav	31.5 Hz	1s 正弦波テストトーン (31.5 Hz)	sine,tone,generated	sine-tones.31_5hz
+sine-tones/40hz.wav	40 Hz	1s 正弦波テストトーン (40 Hz)。Hand Demo: 重い物を持っている間（手首）	sine,tone,hand-demo,wrist,loop,generated	sine-tones.40hz
+sine-tones/50hz.wav	50 Hz	1s 正弦波テストトーン (50 Hz)	sine,tone,generated	sine-tones.50hz
+sine-tones/63hz.wav	63 Hz	1s 正弦波テストトーン (63 Hz)。Hand Demo: 中くらいの物を持っている間（手首）	sine,tone,hand-demo,wrist,loop,generated	sine-tones.63hz
+sine-tones/80hz.wav	80 Hz	1s 正弦波テストトーン (80 Hz) — urgent 既定	sine,tone,generated	sine-tones.80hz
+sine-tones/100hz.wav	100 Hz	1s 正弦波テストトーン (100 Hz)	sine,tone,generated	sine-tones.100hz
+sine-tones/125hz.wav	125 Hz	1s 正弦波テストトーン (125 Hz)	sine,tone,generated	sine-tones.125hz
+sine-tones/160hz.wav	160 Hz	1s 正弦波テストトーン (160 Hz) — calm 既定。Hand Demo: 軽い物を持っている間・押している間（手首）	sine,tone,hand-demo,wrist,loop,generated	sine-tones.160hz
+sine-tones/200hz.wav	200 Hz	1s 正弦波テストトーン (200 Hz)	sine,tone,generated	sine-tones.200hz
+impact/damage.wav		FPS: 被弾（首）。Boxing: 強いパンチを体に受ける（首）。GloveBall: ボウリング球を受ける（手首・首）	fps,boxing,gloveball,neck,wrist	impact.damage
+impact/punch_body_soft.wav		Boxing: パンチが相手の体に当たる（弱）、強いパンチをガードで受ける（手首）。Boxing: 弱いパンチを体に受ける（首）	boxing,wrist,neck	impact.punch_body_soft
+impact/punch_body_hard.wav		Boxing: パンチが相手の体に当たる（強）（手首）	boxing,wrist	impact.punch_body_hard
+impact/punch_glove.wav		Boxing: パンチが相手のガードに当たる（手首）	boxing,wrist,cc0	impact.punch_glove
+impact/guard_glove.wav		Boxing: 弱いパンチをグローブで受ける（手首）	boxing,wrist	impact.guard_glove
+impact/guard_arm_a.wav		Boxing: 弱いパンチを前腕で受ける（手首）	boxing,wrist	impact.guard_arm_a
+impact/guard_arm_b.wav		Boxing: 弱いパンチを前腕で受ける（別の波形）（手首）	boxing,wrist,generated	impact.guard_arm_b
+impact/arm_collide.wav		Energy Duel: 敵の弾が腕に当たる（手首）	energy-duel,wrist	impact.arm_collide
+impact/body_collide.wav		Energy Duel: 敵の弾が胴・頭に当たる（首）	energy-duel,neck	impact.body_collide
+impact/body_soft.wav		Energy Duel: 弾どうしがぶつかった余波（首）	energy-duel,neck,generated	impact.body_soft
+impact/glove_hard.wav		Energy Duel: 発射（段階 2・3）の波形の材料。単体では未使用	energy-duel,generated	impact.glove_hard
+impact/landing.wav		FPS: 着地（首）。GloveBall: ジャンプの踏み切りと着地（首）	fps,gloveball,neck	impact.landing
+impact/neck_impact.wav		Safety Mill: 巻き込まれ事故の長い衝撃（首）	safety-mill,neck	impact.neck_impact
+impact/entangle.wav		Safety Mill: ブラシがカッターに巻き込まれる（手首）	safety-mill,wrist	impact.entangle
+impact/hit_heavy.wav		FPS 用に作った候補: 重い被弾（今のデモでは未使用）	generated	impact.hit_heavy
+impact/hit_light.wav		FPS 用に作った候補: 軽い被弾（今のデモでは未使用）	generated	impact.hit_light
+impact/block_thud.wav		FPS 用に作った候補: 防いだ時の鈍い当たり（今のデモでは未使用）	generated	impact.block_thud
+impact/slash.wav		FPS 用に作った候補: 斬撃（今のデモでは未使用）	generated	impact.slash
+impact/shield_block.wav		Energy Duel: シールドが弾を受け止める（手首）	energy-duel,wrist,cc0	impact.shield_block
+impact/shield_break.wav		Energy Duel: シールドが割れる（手首）	energy-duel,wrist,cc0	impact.shield_break
+impact/shield_break_neck.wav		Energy Duel: シールドが割れる（首へも伝える版）（首）	energy-duel,neck,cc0	impact.shield_break_neck
+hand-ui/grab.wav		Hand Demo: 軽い物をつかむ・放す（手首）。Safety Mill: ハンドルやブラシを握る・離す（手首）。T-Rex: 肉をつかむ（手首）。GloveBall: ボールをつかむ、的に当たる（手首・首）。Boxing: 弱いパンチをグローブで受ける（手首）	hand-demo,safety-mill,trex,gloveball,boxing,wrist,neck	hand-ui.grab
+hand-ui/snap_fit.wav		Hand Demo: ブロックがソケットにはまる（手首）。FPS: ランチャーの発射（手首・首）	hand-demo,fps,wrist,neck	hand-ui.snap_fit
+hand-ui/ui_click_light.wav		Hand Demo: UI のボタン・トグル・スライダー（手首）	hand-demo,wrist	hand-ui.ui_click_light
+hand-ui/ui_click_heavy.wav		Hand Demo: タッチパッドのボタン（手首）	hand-demo,wrist	hand-ui.ui_click_heavy
+hand-ui/ui_button.wav		Safety Mill: VR パネルのキー（手首）	safety-mill,wrist,generated	hand-ui.ui_button
+hand-ui/machine_button.wav		Safety Mill: 機械の押しボタン（手首）	safety-mill,wrist	hand-ui.machine_button
+hand-ui/engage.wav		Safety Mill: カッターが材料に食い込む（手首）	safety-mill,wrist,generated	hand-ui.engage
+hand-ui/step_done.wav		Safety Mill: 手順の目標を達成（手首）	safety-mill,wrist,generated	hand-ui.step_done
+hand-ui/finish.wav		Safety Mill: 体験の完了（両手）（手首）	safety-mill,wrist,generated	hand-ui.finish
+hand-ui/notify_stereo.wav		FPS 用に作った候補: 通知（今のデモでは未使用）	stereo,generated	hand-ui.notify_stereo
+hand-ui/kill_confirm.wav		FPS 用に作った候補: 命中・撃破の合図（今のデモでは未使用）	generated	hand-ui.kill_confirm
+hand-ui/beat_pulse.wav		FPS 用に作った候補: 拍のパルス（今のデモでは未使用）	generated	hand-ui.beat_pulse
+hand-ui/reload_click.wav		FPS 用に作った候補: リロードのクリック（今のデモでは未使用）	generated	hand-ui.reload_click
+shot-charge/shot_recoil.wav		FPS 用に作った候補: 発砲の反動（今のデモでは未使用）	generated	shot-charge.shot_recoil
+shot-charge/release_lv1.wav		Energy Duel: 段階 1 の弾を発射（手首）	energy-duel,wrist	shot-charge.release_lv1
+shot-charge/release_lv2.wav		Energy Duel: 段階 2 の弾を発射（手首）	energy-duel,wrist	shot-charge.release_lv2
+shot-charge/release_lv3.wav		Energy Duel: 段階 3 の弾を発射（手首）	energy-duel,wrist	shot-charge.release_lv3
+shot-charge/charge_level.wav		Energy Duel: 溜めが段階 2 に達した合図（手首）	energy-duel,wrist	shot-charge.charge_level
+shot-charge/charge_full.wav		Energy Duel: 溜めが満タンになった合図（手首）	energy-duel,wrist	shot-charge.charge_full
+shot-charge/charge_sweep.wav		Energy Duel: 溜めている間（約 100 Hz から 40 Hz へ下がる）（手首）	energy-duel,wrist,cc0	shot-charge.charge_sweep
+shot-charge/charge_hold.wav		Energy Duel: 満タンで保持している間（手首）	energy-duel,wrist,loop,cc0	shot-charge.charge_hold
+shot-charge/charge.wav		FPS: ランチャーのチャージ中（手首・首）	fps,neck,wrist,loop	shot-charge.charge
+shot-charge/charge_loop.wav		FPS 用に作った候補: チャージのループ（今のデモでは未使用）	loop,generated	shot-charge.charge_loop
+shot-charge/shield_up.wav		Energy Duel: シールドを展開した瞬間（手首）	energy-duel,wrist	shot-charge.shield_up
+loop/rub.wav		T-Rex: 頭を撫でている間（手首）	trex,wrist,loop,generated	loop.rub
+loop/brush_loop.wav		Safety Mill: ブラシで掃除している間（手首）	safety-mill,wrist,loop,generated	loop.brush_loop
+loop/feed_loop.wav		Safety Mill: ハンドルに手を置いて送っている間の摩擦（手首）	safety-mill,wrist,loop,generated	loop.feed_loop
+loop/jetpack_loop.wav		FPS 用に作った候補: ジェットパック（今のデモでは未使用）	loop,generated	loop.jetpack_loop
+loop/maze_loop.wav		FPS 用に作った候補: 迷路の低いうなり（今のデモでは未使用）	loop,generated	loop.maze_loop
+creature/breath_a.wav		T-Rex: 息（首）	trex,neck,generated	creature.breath_a
+creature/breath_b.wav		T-Rex: 息（別の波形）（首）	trex,neck,generated	creature.breath_b
+creature/breath_long.wav		T-Rex: 長い息（首）	trex,neck,generated	creature.breath_long
+creature/bite_a.wav		T-Rex: 持っている肉に噛みつかれる（手首）	trex,wrist,cc0	creature.bite_a
+creature/bite_b.wav		T-Rex: 持っている肉に噛みつかれる（別の波形）（手首）	trex,wrist,cc0	creature.bite_b
+creature/heartbeat.wav		FPS 用に作った候補: 心拍（今のデモでは未使用）	generated	creature.heartbeat
+creature/ghost_left_to_right.wav		FPS 用に作った候補: 左から右へ通り過ぎる気配（今のデモでは未使用）	stereo,generated	creature.ghost_left_to_right
+creature/ghost_right_to_left.wav		FPS 用に作った候補: 右から左へ通り過ぎる気配（今のデモでは未使用）	stereo,generated	creature.ghost_right_to_left
+impact/explosion.wav		FPS: ランチャーの弾の爆発（首）。GloveBall: ランチャーが止まる（右足首）	fps,gloveball,neck	impact.explosion
+impact/footstep.wav		FPS: 足音（首）。GloveBall: スポンジのボールを受ける（手首・首）	fps,gloveball,neck,wrist	impact.footstep
+impact/footstep_short.wav		短い足音（0.02 秒）。Studio の以前の FPS のサンプルにあったもの		impact.footstep_short
+hand-ui/grab_heavy.wav		Hand Demo: 重い物をつかむ・放す（手首）。GloveBall: バレーボールを受ける（手首・首）	hand-demo,gloveball,wrist,neck	hand-ui.grab_heavy
+shot-charge/shotgun.wav		FPS: ショットガンの発砲（手首・首）	fps,neck,wrist	shot-charge.shotgun
+loop/booster.wav		FPS: ジェットパックを使っている間（首）	fps,neck,loop	loop.booster
+loop/low_rumble.wav		FPS: 迷路に入ってから出るまでの低いうなり（首）	fps,neck,loop	loop.low_rumble
+loop/scratch.wav		Hand Demo: 駒を滑らせている間（手首）。T-Rex: 頭を撫でている間（手首）	hand-demo,trex,wrist,loop,cc-by	loop.scratch
+loop/rub_b.wav		T-Rex: 頭を撫でている間（別の波形）（手首）	trex,wrist,loop	loop.rub_b
+loop/rub_c.wav		T-Rex: 頭を撫でている間（別の波形）（手首）	trex,wrist,loop,cc-by	loop.rub_c
+showcase-kit/z1_pin_hit.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z1_pin_hit
+showcase-kit/z2_door_close.wav		SDK のサンプルシーン Showcase のクリップ	showcase,cc0	showcase-kit.z2_door_close
+showcase-kit/z2_door_lock.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z2_door_lock
+showcase-kit/z2_door_open.wav		SDK のサンプルシーン Showcase のクリップ	showcase,cc0	showcase-kit.z2_door_open
+showcase-kit/z2_door_slam.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z2_door_slam
+showcase-kit/z2_door_unlock.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z2_door_unlock
+showcase-kit/z3_hook_loop.wav		SDK のサンプルシーン Showcase のクリップ	showcase,loop,generated	showcase-kit.z3_hook_loop
+showcase-kit/z3_hook_release.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z3_hook_release
+showcase-kit/z3_hook_start.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z3_hook_start
+showcase-kit/z4_slider_tick.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z4_slider_tick
+showcase-kit/z4_stream_loop.wav		SDK のサンプルシーン Showcase のクリップ	showcase,loop,generated	showcase-kit.z4_stream_loop
+showcase-kit/z5_charge_loop.wav		SDK のサンプルシーン Showcase のクリップ	showcase,loop,generated	showcase-kit.z5_charge_loop
+showcase-kit/z5_charge_thd.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z5_charge_thd
+showcase-kit/z5_tar_hit_light.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z5_tar_hit_light

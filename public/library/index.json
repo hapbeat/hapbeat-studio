@@ -1,197 +1,1130 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-06-20T13:59:57.224Z",
+  "generated_at": "2026-11-29T12:12:10.080Z",
   "clips": [
     {
-      "id": "builtin/fps-sample.booster",
-      "name": "Booster",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.booster",
-      "description": "",
-      "filename": "fps-sample/booster.wav",
-      "duration_ms": 1001,
+      "id": "builtin/creature.bite_a",
+      "name": "Bite A",
+      "category": "creature",
+      "tags": [
+        "trex",
+        "wrist",
+        "cc0"
+      ],
+      "event_id": "creature.bite_a",
+      "description": "T-Rex: 持っている肉に噛みつかれる（手首）",
+      "filename": "creature/bite_a.wav",
+      "duration_ms": 400,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 32064
+      "filesize_bytes": 12844
     },
     {
-      "id": "builtin/fps-sample.charge",
-      "name": "Charge",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.charge",
-      "description": "",
-      "filename": "fps-sample/charge.wav",
-      "duration_ms": 3588,
+      "id": "builtin/creature.bite_b",
+      "name": "Bite B",
+      "category": "creature",
+      "tags": [
+        "trex",
+        "wrist",
+        "cc0"
+      ],
+      "event_id": "creature.bite_b",
+      "description": "T-Rex: 持っている肉に噛みつかれる（別の波形）（手首）",
+      "filename": "creature/bite_b.wav",
+      "duration_ms": 400,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 114856
+      "filesize_bytes": 12844
     },
     {
-      "id": "builtin/fps-sample.damage",
-      "name": "Damage",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.damage",
-      "description": "",
-      "filename": "fps-sample/damage.wav",
-      "duration_ms": 153,
+      "id": "builtin/creature.breath_a",
+      "name": "Breath A",
+      "category": "creature",
+      "tags": [
+        "trex",
+        "neck",
+        "generated"
+      ],
+      "event_id": "creature.breath_a",
+      "description": "T-Rex: 息（首）",
+      "filename": "creature/breath_a.wav",
+      "duration_ms": 400,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 4934
+      "filesize_bytes": 12844
     },
     {
-      "id": "builtin/fps-sample.footstep_1",
-      "name": "Footstep 1",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.footstep_1",
-      "description": "",
-      "filename": "fps-sample/footstep_1.wav",
-      "duration_ms": 155,
+      "id": "builtin/creature.breath_b",
+      "name": "Breath B",
+      "category": "creature",
+      "tags": [
+        "trex",
+        "neck",
+        "generated"
+      ],
+      "event_id": "creature.breath_b",
+      "description": "T-Rex: 息（別の波形）（首）",
+      "filename": "creature/breath_b.wav",
+      "duration_ms": 460,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 5000
+      "filesize_bytes": 14764
     },
     {
-      "id": "builtin/fps-sample.footstep_2",
-      "name": "Footstep 2",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.footstep_2",
-      "description": "",
-      "filename": "fps-sample/footstep_2.wav",
-      "duration_ms": 20,
+      "id": "builtin/creature.breath_long",
+      "name": "Breath Long",
+      "category": "creature",
+      "tags": [
+        "trex",
+        "neck",
+        "generated"
+      ],
+      "event_id": "creature.breath_long",
+      "description": "T-Rex: 長い息（首）",
+      "filename": "creature/breath_long.wav",
+      "duration_ms": 1390,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 690
+      "filesize_bytes": 44524
     },
     {
-      "id": "builtin/fps-sample.gunshot_1",
-      "name": "Gunshot 1",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.gunshot_1",
-      "description": "",
-      "filename": "fps-sample/gunshot_1.wav",
-      "duration_ms": 94,
+      "id": "builtin/creature.ghost_left_to_right",
+      "name": "Ghost Left To Right",
+      "category": "creature",
+      "tags": [
+        "stereo",
+        "generated"
+      ],
+      "event_id": "creature.ghost_left_to_right",
+      "description": "FPS 用に作った候補: 左から右へ通り過ぎる気配（今のデモでは未使用）",
+      "filename": "creature/ghost_left_to_right.wav",
+      "duration_ms": 600,
+      "sample_rate": 16000,
+      "channels": 2,
+      "filesize_bytes": 38444
+    },
+    {
+      "id": "builtin/creature.ghost_right_to_left",
+      "name": "Ghost Right To Left",
+      "category": "creature",
+      "tags": [
+        "stereo",
+        "generated"
+      ],
+      "event_id": "creature.ghost_right_to_left",
+      "description": "FPS 用に作った候補: 右から左へ通り過ぎる気配（今のデモでは未使用）",
+      "filename": "creature/ghost_right_to_left.wav",
+      "duration_ms": 600,
+      "sample_rate": 16000,
+      "channels": 2,
+      "filesize_bytes": 38444
+    },
+    {
+      "id": "builtin/creature.heartbeat",
+      "name": "Heartbeat",
+      "category": "creature",
+      "tags": [
+        "generated"
+      ],
+      "event_id": "creature.heartbeat",
+      "description": "FPS 用に作った候補: 心拍（今のデモでは未使用）",
+      "filename": "creature/heartbeat.wav",
+      "duration_ms": 700,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 3048
+      "filesize_bytes": 22444
     },
     {
-      "id": "builtin/fps-sample.gunshot_2",
-      "name": "Gunshot 2",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.gunshot_2",
-      "description": "",
-      "filename": "fps-sample/gunshot_2.wav",
-      "duration_ms": 90,
+      "id": "builtin/hand-ui.beat_pulse",
+      "name": "Beat Pulse",
+      "category": "hand-ui",
+      "tags": [
+        "generated"
+      ],
+      "event_id": "hand-ui.beat_pulse",
+      "description": "FPS 用に作った候補: 拍のパルス（今のデモでは未使用）",
+      "filename": "hand-ui/beat_pulse.wav",
+      "duration_ms": 50,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 2924
+      "filesize_bytes": 1644
     },
     {
-      "id": "builtin/fps-sample.gunshot_3",
-      "name": "Gunshot 3",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.gunshot_3",
-      "description": "",
-      "filename": "fps-sample/gunshot_3.wav",
-      "duration_ms": 100,
+      "id": "builtin/hand-ui.engage",
+      "name": "Engage",
+      "category": "hand-ui",
+      "tags": [
+        "safety-mill",
+        "wrist",
+        "generated"
+      ],
+      "event_id": "hand-ui.engage",
+      "description": "Safety Mill: カッターが材料に食い込む（手首）",
+      "filename": "hand-ui/engage.wav",
+      "duration_ms": 120,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 3228
+      "filesize_bytes": 3884
     },
     {
-      "id": "builtin/fps-sample.gunshot_4",
-      "name": "Gunshot 4",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.gunshot_4",
-      "description": "",
-      "filename": "fps-sample/gunshot_4.wav",
-      "duration_ms": 109,
+      "id": "builtin/hand-ui.finish",
+      "name": "Finish",
+      "category": "hand-ui",
+      "tags": [
+        "safety-mill",
+        "wrist",
+        "generated"
+      ],
+      "event_id": "hand-ui.finish",
+      "description": "Safety Mill: 体験の完了（両手）（手首）",
+      "filename": "hand-ui/finish.wav",
+      "duration_ms": 600,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 3530
+      "filesize_bytes": 19244
     },
     {
-      "id": "builtin/fps-sample.gunshot_5",
-      "name": "Gunshot 5",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.gunshot_5",
-      "description": "",
-      "filename": "fps-sample/gunshot_5.wav",
-      "duration_ms": 95,
+      "id": "builtin/hand-ui.grab",
+      "name": "Grab",
+      "category": "hand-ui",
+      "tags": [
+        "hand-demo",
+        "safety-mill",
+        "trex",
+        "gloveball",
+        "boxing",
+        "wrist",
+        "neck"
+      ],
+      "event_id": "hand-ui.grab",
+      "description": "Hand Demo: 軽い物をつかむ・放す（手首）。Safety Mill: ハンドルやブラシを握る・離す（手首）。T-Rex: 肉をつかむ（手首）。GloveBall: ボールをつかむ、的に当たる（手首・首）。Boxing: 弱いパンチをグローブで受ける（手首）",
+      "filename": "hand-ui/grab.wav",
+      "duration_ms": 50,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 3076
+      "filesize_bytes": 1644
     },
     {
-      "id": "builtin/fps-sample.gunshot_6",
-      "name": "Gunshot 6",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.gunshot_6",
-      "description": "",
-      "filename": "fps-sample/gunshot_6.wav",
-      "duration_ms": 81,
+      "id": "builtin/hand-ui.grab_heavy",
+      "name": "Grab Heavy",
+      "category": "hand-ui",
+      "tags": [
+        "hand-demo",
+        "gloveball",
+        "wrist",
+        "neck"
+      ],
+      "event_id": "hand-ui.grab_heavy",
+      "description": "Hand Demo: 重い物をつかむ・放す（手首）。GloveBall: バレーボールを受ける（手首・首）",
+      "filename": "hand-ui/grab_heavy.wav",
+      "duration_ms": 98,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 2642
+      "filesize_bytes": 3164
     },
     {
-      "id": "builtin/fps-sample.landing",
-      "name": "Landing",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.landing",
-      "description": "",
-      "filename": "fps-sample/landing.wav",
-      "duration_ms": 74,
+      "id": "builtin/hand-ui.kill_confirm",
+      "name": "Kill Confirm",
+      "category": "hand-ui",
+      "tags": [
+        "generated"
+      ],
+      "event_id": "hand-ui.kill_confirm",
+      "description": "FPS 用に作った候補: 命中・撃破の合図（今のデモでは未使用）",
+      "filename": "hand-ui/kill_confirm.wav",
+      "duration_ms": 150,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 2396
+      "filesize_bytes": 4844
     },
     {
-      "id": "builtin/fps-sample.launcherexp",
-      "name": "LauncherExp",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.launcherexp",
-      "description": "",
-      "filename": "fps-sample/launcherExp.wav",
-      "duration_ms": 746,
+      "id": "builtin/hand-ui.machine_button",
+      "name": "Machine Button",
+      "category": "hand-ui",
+      "tags": [
+        "safety-mill",
+        "wrist"
+      ],
+      "event_id": "hand-ui.machine_button",
+      "description": "Safety Mill: 機械の押しボタン（手首）",
+      "filename": "hand-ui/machine_button.wav",
+      "duration_ms": 170,
       "sample_rate": 16000,
       "channels": 1,
-      "filesize_bytes": 23930
+      "filesize_bytes": 5484
     },
     {
-      "id": "builtin/fps-sample.launchershot",
-      "name": "LauncherShot",
-      "category": "fps-sample",
-      "tags": [],
-      "event_id": "fps-sample.launchershot",
-      "description": "",
-      "filename": "fps-sample/launcherShot.wav",
+      "id": "builtin/hand-ui.notify_stereo",
+      "name": "Notify Stereo",
+      "category": "hand-ui",
+      "tags": [
+        "stereo",
+        "generated"
+      ],
+      "event_id": "hand-ui.notify_stereo",
+      "description": "FPS 用に作った候補: 通知（今のデモでは未使用）",
+      "filename": "hand-ui/notify_stereo.wav",
+      "duration_ms": 160,
+      "sample_rate": 16000,
+      "channels": 2,
+      "filesize_bytes": 10284
+    },
+    {
+      "id": "builtin/hand-ui.reload_click",
+      "name": "Reload Click",
+      "category": "hand-ui",
+      "tags": [
+        "generated"
+      ],
+      "event_id": "hand-ui.reload_click",
+      "description": "FPS 用に作った候補: リロードのクリック（今のデモでは未使用）",
+      "filename": "hand-ui/reload_click.wav",
+      "duration_ms": 120,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 3884
+    },
+    {
+      "id": "builtin/hand-ui.snap_fit",
+      "name": "Snap Fit",
+      "category": "hand-ui",
+      "tags": [
+        "hand-demo",
+        "fps",
+        "wrist",
+        "neck"
+      ],
+      "event_id": "hand-ui.snap_fit",
+      "description": "Hand Demo: ブロックがソケットにはまる（手首）。FPS: ランチャーの発射（手首・首）",
+      "filename": "hand-ui/snap_fit.wav",
       "duration_ms": 200,
       "sample_rate": 16000,
       "channels": 1,
       "filesize_bytes": 6444
     },
     {
-      "id": "builtin/fps-sample.shotgun",
-      "name": "Shotgun",
-      "category": "fps-sample",
+      "id": "builtin/hand-ui.step_done",
+      "name": "Step Done",
+      "category": "hand-ui",
+      "tags": [
+        "safety-mill",
+        "wrist",
+        "generated"
+      ],
+      "event_id": "hand-ui.step_done",
+      "description": "Safety Mill: 手順の目標を達成（手首）",
+      "filename": "hand-ui/step_done.wav",
+      "duration_ms": 300,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 9644
+    },
+    {
+      "id": "builtin/hand-ui.ui_button",
+      "name": "Ui Button",
+      "category": "hand-ui",
+      "tags": [
+        "safety-mill",
+        "wrist",
+        "generated"
+      ],
+      "event_id": "hand-ui.ui_button",
+      "description": "Safety Mill: VR パネルのキー（手首）",
+      "filename": "hand-ui/ui_button.wav",
+      "duration_ms": 150,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 4844
+    },
+    {
+      "id": "builtin/hand-ui.ui_click_heavy",
+      "name": "Ui Click Heavy",
+      "category": "hand-ui",
+      "tags": [
+        "hand-demo",
+        "wrist"
+      ],
+      "event_id": "hand-ui.ui_click_heavy",
+      "description": "Hand Demo: タッチパッドのボタン（手首）",
+      "filename": "hand-ui/ui_click_heavy.wav",
+      "duration_ms": 18,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 616
+    },
+    {
+      "id": "builtin/hand-ui.ui_click_light",
+      "name": "Ui Click Light",
+      "category": "hand-ui",
+      "tags": [
+        "hand-demo",
+        "wrist"
+      ],
+      "event_id": "hand-ui.ui_click_light",
+      "description": "Hand Demo: UI のボタン・トグル・スライダー（手首）",
+      "filename": "hand-ui/ui_click_light.wav",
+      "duration_ms": 16,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 564
+    },
+    {
+      "id": "builtin/impact.arm_collide",
+      "name": "Arm Collide",
+      "category": "impact",
+      "tags": [
+        "energy-duel",
+        "wrist"
+      ],
+      "event_id": "impact.arm_collide",
+      "description": "Energy Duel: 敵の弾が腕に当たる（手首）",
+      "filename": "impact/arm_collide.wav",
+      "duration_ms": 198,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 6366
+    },
+    {
+      "id": "builtin/impact.block_thud",
+      "name": "Block Thud",
+      "category": "impact",
+      "tags": [
+        "generated"
+      ],
+      "event_id": "impact.block_thud",
+      "description": "FPS 用に作った候補: 防いだ時の鈍い当たり（今のデモでは未使用）",
+      "filename": "impact/block_thud.wav",
+      "duration_ms": 100,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 3244
+    },
+    {
+      "id": "builtin/impact.body_collide",
+      "name": "Body Collide",
+      "category": "impact",
+      "tags": [
+        "energy-duel",
+        "neck"
+      ],
+      "event_id": "impact.body_collide",
+      "description": "Energy Duel: 敵の弾が胴・頭に当たる（首）",
+      "filename": "impact/body_collide.wav",
+      "duration_ms": 220,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 7084
+    },
+    {
+      "id": "builtin/impact.body_soft",
+      "name": "Body Soft",
+      "category": "impact",
+      "tags": [
+        "energy-duel",
+        "neck",
+        "generated"
+      ],
+      "event_id": "impact.body_soft",
+      "description": "Energy Duel: 弾どうしがぶつかった余波（首）",
+      "filename": "impact/body_soft.wav",
+      "duration_ms": 140,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 4524
+    },
+    {
+      "id": "builtin/impact.damage",
+      "name": "Damage",
+      "category": "impact",
+      "tags": [
+        "fps",
+        "boxing",
+        "gloveball",
+        "neck",
+        "wrist"
+      ],
+      "event_id": "impact.damage",
+      "description": "FPS: 被弾（首）。Boxing: 強いパンチを体に受ける（首）。GloveBall: ボウリング球を受ける（手首・首）",
+      "filename": "impact/damage.wav",
+      "duration_ms": 153,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 4934
+    },
+    {
+      "id": "builtin/impact.entangle",
+      "name": "Entangle",
+      "category": "impact",
+      "tags": [
+        "safety-mill",
+        "wrist"
+      ],
+      "event_id": "impact.entangle",
+      "description": "Safety Mill: ブラシがカッターに巻き込まれる（手首）",
+      "filename": "impact/entangle.wav",
+      "duration_ms": 1300,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 41644
+    },
+    {
+      "id": "builtin/impact.explosion",
+      "name": "Explosion",
+      "category": "impact",
+      "tags": [
+        "fps",
+        "gloveball",
+        "neck"
+      ],
+      "event_id": "impact.explosion",
+      "description": "FPS: ランチャーの弾の爆発（首）。GloveBall: ランチャーが止まる（右足首）",
+      "filename": "impact/explosion.wav",
+      "duration_ms": 746,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 23930
+    },
+    {
+      "id": "builtin/impact.footstep",
+      "name": "Footstep",
+      "category": "impact",
+      "tags": [
+        "fps",
+        "gloveball",
+        "neck",
+        "wrist"
+      ],
+      "event_id": "impact.footstep",
+      "description": "FPS: 足音（首）。GloveBall: スポンジのボールを受ける（手首・首）",
+      "filename": "impact/footstep.wav",
+      "duration_ms": 155,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 5000
+    },
+    {
+      "id": "builtin/impact.footstep_short",
+      "name": "Footstep Short",
+      "category": "impact",
       "tags": [],
-      "event_id": "fps-sample.shotgun",
-      "description": "",
-      "filename": "fps-sample/shotgun.wav",
+      "event_id": "impact.footstep_short",
+      "description": "短い足音（0.02 秒）。Studio の以前の FPS のサンプルにあったもの",
+      "filename": "impact/footstep_short.wav",
+      "duration_ms": 20,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 690
+    },
+    {
+      "id": "builtin/impact.glove_hard",
+      "name": "Glove Hard",
+      "category": "impact",
+      "tags": [
+        "energy-duel",
+        "generated"
+      ],
+      "event_id": "impact.glove_hard",
+      "description": "Energy Duel: 発射（段階 2・3）の波形の材料。単体では未使用",
+      "filename": "impact/glove_hard.wav",
+      "duration_ms": 100,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 3244
+    },
+    {
+      "id": "builtin/impact.guard_arm_a",
+      "name": "Guard Arm A",
+      "category": "impact",
+      "tags": [
+        "boxing",
+        "wrist"
+      ],
+      "event_id": "impact.guard_arm_a",
+      "description": "Boxing: 弱いパンチを前腕で受ける（手首）",
+      "filename": "impact/guard_arm_a.wav",
+      "duration_ms": 45,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 1484
+    },
+    {
+      "id": "builtin/impact.guard_arm_b",
+      "name": "Guard Arm B",
+      "category": "impact",
+      "tags": [
+        "boxing",
+        "wrist",
+        "generated"
+      ],
+      "event_id": "impact.guard_arm_b",
+      "description": "Boxing: 弱いパンチを前腕で受ける（別の波形）（手首）",
+      "filename": "impact/guard_arm_b.wav",
+      "duration_ms": 50,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 1644
+    },
+    {
+      "id": "builtin/impact.guard_glove",
+      "name": "Guard Glove",
+      "category": "impact",
+      "tags": [
+        "boxing",
+        "wrist"
+      ],
+      "event_id": "impact.guard_glove",
+      "description": "Boxing: 弱いパンチをグローブで受ける（手首）",
+      "filename": "impact/guard_glove.wav",
+      "duration_ms": 90,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 2924
+    },
+    {
+      "id": "builtin/impact.hit_heavy",
+      "name": "Hit Heavy",
+      "category": "impact",
+      "tags": [
+        "generated"
+      ],
+      "event_id": "impact.hit_heavy",
+      "description": "FPS 用に作った候補: 重い被弾（今のデモでは未使用）",
+      "filename": "impact/hit_heavy.wav",
+      "duration_ms": 250,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 8044
+    },
+    {
+      "id": "builtin/impact.hit_light",
+      "name": "Hit Light",
+      "category": "impact",
+      "tags": [
+        "generated"
+      ],
+      "event_id": "impact.hit_light",
+      "description": "FPS 用に作った候補: 軽い被弾（今のデモでは未使用）",
+      "filename": "impact/hit_light.wav",
+      "duration_ms": 60,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 1964
+    },
+    {
+      "id": "builtin/impact.landing",
+      "name": "Landing",
+      "category": "impact",
+      "tags": [
+        "fps",
+        "gloveball",
+        "neck"
+      ],
+      "event_id": "impact.landing",
+      "description": "FPS: 着地（首）。GloveBall: ジャンプの踏み切りと着地（首）",
+      "filename": "impact/landing.wav",
+      "duration_ms": 74,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 2396
+    },
+    {
+      "id": "builtin/impact.neck_impact",
+      "name": "Neck Impact",
+      "category": "impact",
+      "tags": [
+        "safety-mill",
+        "neck"
+      ],
+      "event_id": "impact.neck_impact",
+      "description": "Safety Mill: 巻き込まれ事故の長い衝撃（首）",
+      "filename": "impact/neck_impact.wav",
+      "duration_ms": 1400,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 44844
+    },
+    {
+      "id": "builtin/impact.punch_body_hard",
+      "name": "Punch Body Hard",
+      "category": "impact",
+      "tags": [
+        "boxing",
+        "wrist"
+      ],
+      "event_id": "impact.punch_body_hard",
+      "description": "Boxing: パンチが相手の体に当たる（強）（手首）",
+      "filename": "impact/punch_body_hard.wav",
+      "duration_ms": 243,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 7820
+    },
+    {
+      "id": "builtin/impact.punch_body_soft",
+      "name": "Punch Body Soft",
+      "category": "impact",
+      "tags": [
+        "boxing",
+        "wrist",
+        "neck"
+      ],
+      "event_id": "impact.punch_body_soft",
+      "description": "Boxing: パンチが相手の体に当たる（弱）、強いパンチをガードで受ける（手首）。Boxing: 弱いパンチを体に受ける（首）",
+      "filename": "impact/punch_body_soft.wav",
+      "duration_ms": 90,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 2924
+    },
+    {
+      "id": "builtin/impact.punch_glove",
+      "name": "Punch Glove",
+      "category": "impact",
+      "tags": [
+        "boxing",
+        "wrist",
+        "cc0"
+      ],
+      "event_id": "impact.punch_glove",
+      "description": "Boxing: パンチが相手のガードに当たる（手首）",
+      "filename": "impact/punch_glove.wav",
+      "duration_ms": 60,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 1964
+    },
+    {
+      "id": "builtin/impact.shield_block",
+      "name": "Shield Block",
+      "category": "impact",
+      "tags": [
+        "energy-duel",
+        "wrist",
+        "cc0"
+      ],
+      "event_id": "impact.shield_block",
+      "description": "Energy Duel: シールドが弾を受け止める（手首）",
+      "filename": "impact/shield_block.wav",
+      "duration_ms": 346,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 11108
+    },
+    {
+      "id": "builtin/impact.shield_break",
+      "name": "Shield Break",
+      "category": "impact",
+      "tags": [
+        "energy-duel",
+        "wrist",
+        "cc0"
+      ],
+      "event_id": "impact.shield_break",
+      "description": "Energy Duel: シールドが割れる（手首）",
+      "filename": "impact/shield_break.wav",
+      "duration_ms": 600,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 19244
+    },
+    {
+      "id": "builtin/impact.shield_break_neck",
+      "name": "Shield Break Neck",
+      "category": "impact",
+      "tags": [
+        "energy-duel",
+        "neck",
+        "cc0"
+      ],
+      "event_id": "impact.shield_break_neck",
+      "description": "Energy Duel: シールドが割れる（首へも伝える版）（首）",
+      "filename": "impact/shield_break_neck.wav",
+      "duration_ms": 800,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 25644
+    },
+    {
+      "id": "builtin/impact.slash",
+      "name": "Slash",
+      "category": "impact",
+      "tags": [
+        "generated"
+      ],
+      "event_id": "impact.slash",
+      "description": "FPS 用に作った候補: 斬撃（今のデモでは未使用）",
+      "filename": "impact/slash.wav",
+      "duration_ms": 120,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 3884
+    },
+    {
+      "id": "builtin/loop.booster",
+      "name": "Booster",
+      "category": "loop",
+      "tags": [
+        "fps",
+        "neck",
+        "loop"
+      ],
+      "event_id": "loop.booster",
+      "description": "FPS: ジェットパックを使っている間（首）",
+      "filename": "loop/booster.wav",
+      "duration_ms": 1001,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 32064
+    },
+    {
+      "id": "builtin/loop.brush_loop",
+      "name": "Brush Loop",
+      "category": "loop",
+      "tags": [
+        "safety-mill",
+        "wrist",
+        "loop",
+        "generated"
+      ],
+      "event_id": "loop.brush_loop",
+      "description": "Safety Mill: ブラシで掃除している間（手首）",
+      "filename": "loop/brush_loop.wav",
+      "duration_ms": 2000,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 64044
+    },
+    {
+      "id": "builtin/loop.feed_loop",
+      "name": "Feed Loop",
+      "category": "loop",
+      "tags": [
+        "safety-mill",
+        "wrist",
+        "loop",
+        "generated"
+      ],
+      "event_id": "loop.feed_loop",
+      "description": "Safety Mill: ハンドルに手を置いて送っている間の摩擦（手首）",
+      "filename": "loop/feed_loop.wav",
+      "duration_ms": 4000,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 128044
+    },
+    {
+      "id": "builtin/loop.jetpack_loop",
+      "name": "Jetpack Loop",
+      "category": "loop",
+      "tags": [
+        "loop",
+        "generated"
+      ],
+      "event_id": "loop.jetpack_loop",
+      "description": "FPS 用に作った候補: ジェットパック（今のデモでは未使用）",
+      "filename": "loop/jetpack_loop.wav",
+      "duration_ms": 1000,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 32044
+    },
+    {
+      "id": "builtin/loop.low_rumble",
+      "name": "Low Rumble",
+      "category": "loop",
+      "tags": [
+        "fps",
+        "neck",
+        "loop"
+      ],
+      "event_id": "loop.low_rumble",
+      "description": "FPS: 迷路に入ってから出るまでの低いうなり（首）",
+      "filename": "loop/low_rumble.wav",
+      "duration_ms": 3966,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 126956
+    },
+    {
+      "id": "builtin/loop.maze_loop",
+      "name": "Maze Loop",
+      "category": "loop",
+      "tags": [
+        "loop",
+        "generated"
+      ],
+      "event_id": "loop.maze_loop",
+      "description": "FPS 用に作った候補: 迷路の低いうなり（今のデモでは未使用）",
+      "filename": "loop/maze_loop.wav",
+      "duration_ms": 1000,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 32044
+    },
+    {
+      "id": "builtin/loop.rub",
+      "name": "Rub",
+      "category": "loop",
+      "tags": [
+        "trex",
+        "wrist",
+        "loop",
+        "generated"
+      ],
+      "event_id": "loop.rub",
+      "description": "T-Rex: 頭を撫でている間（手首）",
+      "filename": "loop/rub.wav",
+      "duration_ms": 1000,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 32044
+    },
+    {
+      "id": "builtin/loop.rub_b",
+      "name": "Rub B",
+      "category": "loop",
+      "tags": [
+        "trex",
+        "wrist",
+        "loop"
+      ],
+      "event_id": "loop.rub_b",
+      "description": "T-Rex: 頭を撫でている間（別の波形）（手首）",
+      "filename": "loop/rub_b.wav",
+      "duration_ms": 720,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 23084
+    },
+    {
+      "id": "builtin/loop.rub_c",
+      "name": "Rub C",
+      "category": "loop",
+      "tags": [
+        "trex",
+        "wrist",
+        "loop",
+        "cc-by"
+      ],
+      "event_id": "loop.rub_c",
+      "description": "T-Rex: 頭を撫でている間（別の波形）（手首）",
+      "filename": "loop/rub_c.wav",
+      "duration_ms": 1000,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 32044
+    },
+    {
+      "id": "builtin/loop.scratch",
+      "name": "Scratch",
+      "category": "loop",
+      "tags": [
+        "hand-demo",
+        "trex",
+        "wrist",
+        "loop",
+        "cc-by"
+      ],
+      "event_id": "loop.scratch",
+      "description": "Hand Demo: 駒を滑らせている間（手首）。T-Rex: 頭を撫でている間（手首）",
+      "filename": "loop/scratch.wav",
+      "duration_ms": 580,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 18612
+    },
+    {
+      "id": "builtin/shot-charge.charge",
+      "name": "Charge",
+      "category": "shot-charge",
+      "tags": [
+        "fps",
+        "neck",
+        "wrist",
+        "loop"
+      ],
+      "event_id": "shot-charge.charge",
+      "description": "FPS: ランチャーのチャージ中（手首・首）",
+      "filename": "shot-charge/charge.wav",
+      "duration_ms": 3588,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 114856
+    },
+    {
+      "id": "builtin/shot-charge.charge_full",
+      "name": "Charge Full",
+      "category": "shot-charge",
+      "tags": [
+        "energy-duel",
+        "wrist"
+      ],
+      "event_id": "shot-charge.charge_full",
+      "description": "Energy Duel: 溜めが満タンになった合図（手首）",
+      "filename": "shot-charge/charge_full.wav",
+      "duration_ms": 72,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 2348
+    },
+    {
+      "id": "builtin/shot-charge.charge_hold",
+      "name": "Charge Hold",
+      "category": "shot-charge",
+      "tags": [
+        "energy-duel",
+        "wrist",
+        "loop",
+        "cc0"
+      ],
+      "event_id": "shot-charge.charge_hold",
+      "description": "Energy Duel: 満タンで保持している間（手首）",
+      "filename": "shot-charge/charge_hold.wav",
+      "duration_ms": 1200,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 38444
+    },
+    {
+      "id": "builtin/shot-charge.charge_level",
+      "name": "Charge Level",
+      "category": "shot-charge",
+      "tags": [
+        "energy-duel",
+        "wrist"
+      ],
+      "event_id": "shot-charge.charge_level",
+      "description": "Energy Duel: 溜めが段階 2 に達した合図（手首）",
+      "filename": "shot-charge/charge_level.wav",
+      "duration_ms": 48,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 1580
+    },
+    {
+      "id": "builtin/shot-charge.charge_loop",
+      "name": "Charge Loop",
+      "category": "shot-charge",
+      "tags": [
+        "loop",
+        "generated"
+      ],
+      "event_id": "shot-charge.charge_loop",
+      "description": "FPS 用に作った候補: チャージのループ（今のデモでは未使用）",
+      "filename": "shot-charge/charge_loop.wav",
+      "duration_ms": 1000,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 32044
+    },
+    {
+      "id": "builtin/shot-charge.charge_sweep",
+      "name": "Charge Sweep",
+      "category": "shot-charge",
+      "tags": [
+        "energy-duel",
+        "wrist",
+        "cc0"
+      ],
+      "event_id": "shot-charge.charge_sweep",
+      "description": "Energy Duel: 溜めている間（約 100 Hz から 40 Hz へ下がる）（手首）",
+      "filename": "shot-charge/charge_sweep.wav",
+      "duration_ms": 2400,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 76844
+    },
+    {
+      "id": "builtin/shot-charge.release_lv1",
+      "name": "Release Lv1",
+      "category": "shot-charge",
+      "tags": [
+        "energy-duel",
+        "wrist"
+      ],
+      "event_id": "shot-charge.release_lv1",
+      "description": "Energy Duel: 段階 1 の弾を発射（手首）",
+      "filename": "shot-charge/release_lv1.wav",
+      "duration_ms": 76,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 2488
+    },
+    {
+      "id": "builtin/shot-charge.release_lv2",
+      "name": "Release Lv2",
+      "category": "shot-charge",
+      "tags": [
+        "energy-duel",
+        "wrist"
+      ],
+      "event_id": "shot-charge.release_lv2",
+      "description": "Energy Duel: 段階 2 の弾を発射（手首）",
+      "filename": "shot-charge/release_lv2.wav",
+      "duration_ms": 110,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 3564
+    },
+    {
+      "id": "builtin/shot-charge.release_lv3",
+      "name": "Release Lv3",
+      "category": "shot-charge",
+      "tags": [
+        "energy-duel",
+        "wrist"
+      ],
+      "event_id": "shot-charge.release_lv3",
+      "description": "Energy Duel: 段階 3 の弾を発射（手首）",
+      "filename": "shot-charge/release_lv3.wav",
+      "duration_ms": 245,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 7884
+    },
+    {
+      "id": "builtin/shot-charge.shield_up",
+      "name": "Shield Up",
+      "category": "shot-charge",
+      "tags": [
+        "energy-duel",
+        "wrist"
+      ],
+      "event_id": "shot-charge.shield_up",
+      "description": "Energy Duel: シールドを展開した瞬間（手首）",
+      "filename": "shot-charge/shield_up.wav",
+      "duration_ms": 110,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 3564
+    },
+    {
+      "id": "builtin/shot-charge.shot_recoil",
+      "name": "Shot Recoil",
+      "category": "shot-charge",
+      "tags": [
+        "generated"
+      ],
+      "event_id": "shot-charge.shot_recoil",
+      "description": "FPS 用に作った候補: 発砲の反動（今のデモでは未使用）",
+      "filename": "shot-charge/shot_recoil.wav",
+      "duration_ms": 80,
+      "sample_rate": 16000,
+      "channels": 1,
+      "filesize_bytes": 2604
+    },
+    {
+      "id": "builtin/shot-charge.shotgun",
+      "name": "Shotgun",
+      "category": "shot-charge",
+      "tags": [
+        "fps",
+        "neck",
+        "wrist"
+      ],
+      "event_id": "shot-charge.shotgun",
+      "description": "FPS: ショットガンの発砲（手首・首）",
+      "filename": "shot-charge/shotgun.wav",
       "duration_ms": 620,
       "sample_rate": 16000,
       "channels": 1,
@@ -201,9 +1134,11 @@
       "id": "builtin/showcase-kit.z1_pin_hit",
       "name": "Z1 Pin Hit",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase"
+      ],
       "event_id": "showcase-kit.z1_pin_hit",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z1_pin_hit.wav",
       "duration_ms": 50,
       "sample_rate": 16000,
@@ -214,9 +1149,12 @@
       "id": "builtin/showcase-kit.z2_door_close",
       "name": "Z2 Door Close",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase",
+        "cc0"
+      ],
       "event_id": "showcase-kit.z2_door_close",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z2_door_close.wav",
       "duration_ms": 2781,
       "sample_rate": 16000,
@@ -227,9 +1165,11 @@
       "id": "builtin/showcase-kit.z2_door_lock",
       "name": "Z2 Door Lock",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase"
+      ],
       "event_id": "showcase-kit.z2_door_lock",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z2_door_lock.wav",
       "duration_ms": 237,
       "sample_rate": 16000,
@@ -240,9 +1180,12 @@
       "id": "builtin/showcase-kit.z2_door_open",
       "name": "Z2 Door Open",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase",
+        "cc0"
+      ],
       "event_id": "showcase-kit.z2_door_open",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z2_door_open.wav",
       "duration_ms": 2643,
       "sample_rate": 16000,
@@ -250,25 +1193,14 @@
       "filesize_bytes": 169208
     },
     {
-      "id": "builtin/showcase-kit.z2_door_rattle",
-      "name": "Z2 Door Rattle",
-      "category": "showcase-kit",
-      "tags": [],
-      "event_id": "showcase-kit.z2_door_rattle",
-      "description": "",
-      "filename": "showcase-kit/z2_door_rattle.wav",
-      "duration_ms": 545,
-      "sample_rate": 16000,
-      "channels": 2,
-      "filesize_bytes": 34892
-    },
-    {
       "id": "builtin/showcase-kit.z2_door_slam",
       "name": "Z2 Door Slam",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase"
+      ],
       "event_id": "showcase-kit.z2_door_slam",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z2_door_slam.wav",
       "duration_ms": 746,
       "sample_rate": 16000,
@@ -279,9 +1211,11 @@
       "id": "builtin/showcase-kit.z2_door_unlock",
       "name": "Z2 Door Unlock",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase"
+      ],
       "event_id": "showcase-kit.z2_door_unlock",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z2_door_unlock.wav",
       "duration_ms": 479,
       "sample_rate": 16000,
@@ -292,9 +1226,13 @@
       "id": "builtin/showcase-kit.z3_hook_loop",
       "name": "Z3 Hook Loop",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase",
+        "loop",
+        "generated"
+      ],
       "event_id": "showcase-kit.z3_hook_loop",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z3_hook_loop.wav",
       "duration_ms": 10000,
       "sample_rate": 16000,
@@ -305,9 +1243,11 @@
       "id": "builtin/showcase-kit.z3_hook_release",
       "name": "Z3 Hook Release",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase"
+      ],
       "event_id": "showcase-kit.z3_hook_release",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z3_hook_release.wav",
       "duration_ms": 300,
       "sample_rate": 16000,
@@ -318,9 +1258,11 @@
       "id": "builtin/showcase-kit.z3_hook_start",
       "name": "Z3 Hook Start",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase"
+      ],
       "event_id": "showcase-kit.z3_hook_start",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z3_hook_start.wav",
       "duration_ms": 300,
       "sample_rate": 16000,
@@ -331,9 +1273,11 @@
       "id": "builtin/showcase-kit.z4_slider_tick",
       "name": "Z4 Slider Tick",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase"
+      ],
       "event_id": "showcase-kit.z4_slider_tick",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z4_slider_tick.wav",
       "duration_ms": 11,
       "sample_rate": 16000,
@@ -344,9 +1288,13 @@
       "id": "builtin/showcase-kit.z4_stream_loop",
       "name": "Z4 Stream Loop",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase",
+        "loop",
+        "generated"
+      ],
       "event_id": "showcase-kit.z4_stream_loop",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z4_stream_loop.wav",
       "duration_ms": 10000,
       "sample_rate": 16000,
@@ -357,9 +1305,13 @@
       "id": "builtin/showcase-kit.z5_charge_loop",
       "name": "Z5 Charge Loop",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase",
+        "loop",
+        "generated"
+      ],
       "event_id": "showcase-kit.z5_charge_loop",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z5_charge_loop.wav",
       "duration_ms": 10000,
       "sample_rate": 16000,
@@ -370,9 +1322,11 @@
       "id": "builtin/showcase-kit.z5_charge_thd",
       "name": "Z5 Charge Thd",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase"
+      ],
       "event_id": "showcase-kit.z5_charge_thd",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z5_charge_thd.wav",
       "duration_ms": 200,
       "sample_rate": 16000,
@@ -380,51 +1334,14 @@
       "filesize_bytes": 6444
     },
     {
-      "id": "builtin/showcase-kit.z5_shot_heavy",
-      "name": "Z5 Shot Heavy",
-      "category": "showcase-kit",
-      "tags": [],
-      "event_id": "showcase-kit.z5_shot_heavy",
-      "description": "",
-      "filename": "showcase-kit/z5_shot_heavy.wav",
-      "duration_ms": 471,
-      "sample_rate": 16000,
-      "channels": 1,
-      "filesize_bytes": 15112
-    },
-    {
-      "id": "builtin/showcase-kit.z5_shot_light",
-      "name": "Z5 Shot Light",
-      "category": "showcase-kit",
-      "tags": [],
-      "event_id": "showcase-kit.z5_shot_light",
-      "description": "",
-      "filename": "showcase-kit/z5_shot_light.wav",
-      "duration_ms": 94,
-      "sample_rate": 16000,
-      "channels": 1,
-      "filesize_bytes": 3048
-    },
-    {
-      "id": "builtin/showcase-kit.z5_tar_hit_heavy",
-      "name": "Z5 Tar Hit Heavy",
-      "category": "showcase-kit",
-      "tags": [],
-      "event_id": "showcase-kit.z5_tar_hit_heavy",
-      "description": "",
-      "filename": "showcase-kit/z5_tar_hit_heavy.wav",
-      "duration_ms": 844,
-      "sample_rate": 16000,
-      "channels": 2,
-      "filesize_bytes": 54060
-    },
-    {
       "id": "builtin/showcase-kit.z5_tar_hit_light",
       "name": "Z5 Tar Hit Light",
       "category": "showcase-kit",
-      "tags": [],
+      "tags": [
+        "showcase"
+      ],
       "event_id": "showcase-kit.z5_tar_hit_light",
-      "description": "",
+      "description": "SDK のサンプルシーン Showcase のクリップ",
       "filename": "showcase-kit/z5_tar_hit_light.wav",
       "duration_ms": 50,
       "sample_rate": 16000,
@@ -437,7 +1354,8 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "generated"
       ],
       "event_id": "sine-tones.100hz",
       "description": "1s 正弦波テストトーン (100 Hz)",
@@ -453,7 +1371,8 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "generated"
       ],
       "event_id": "sine-tones.125hz",
       "description": "1s 正弦波テストトーン (125 Hz)",
@@ -469,10 +1388,14 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "hand-demo",
+        "wrist",
+        "loop",
+        "generated"
       ],
       "event_id": "sine-tones.160hz",
-      "description": "1s 正弦波テストトーン (160 Hz) — calm 既定",
+      "description": "1s 正弦波テストトーン (160 Hz) — calm 既定。Hand Demo: 軽い物を持っている間・押している間（手首）",
       "filename": "sine-tones/160hz.wav",
       "duration_ms": 1000,
       "sample_rate": 16000,
@@ -485,7 +1408,8 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "generated"
       ],
       "event_id": "sine-tones.20hz",
       "description": "1s 正弦波テストトーン (20 Hz)",
@@ -501,7 +1425,8 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "generated"
       ],
       "event_id": "sine-tones.200hz",
       "description": "1s 正弦波テストトーン (200 Hz)",
@@ -517,7 +1442,8 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "generated"
       ],
       "event_id": "sine-tones.31_5hz",
       "description": "1s 正弦波テストトーン (31.5 Hz)",
@@ -533,10 +1459,14 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "hand-demo",
+        "wrist",
+        "loop",
+        "generated"
       ],
       "event_id": "sine-tones.40hz",
-      "description": "1s 正弦波テストトーン (40 Hz)",
+      "description": "1s 正弦波テストトーン (40 Hz)。Hand Demo: 重い物を持っている間（手首）",
       "filename": "sine-tones/40hz.wav",
       "duration_ms": 1000,
       "sample_rate": 16000,
@@ -549,7 +1479,8 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "generated"
       ],
       "event_id": "sine-tones.50hz",
       "description": "1s 正弦波テストトーン (50 Hz)",
@@ -565,10 +1496,14 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "hand-demo",
+        "wrist",
+        "loop",
+        "generated"
       ],
       "event_id": "sine-tones.63hz",
-      "description": "1s 正弦波テストトーン (63 Hz)",
+      "description": "1s 正弦波テストトーン (63 Hz)。Hand Demo: 中くらいの物を持っている間（手首）",
       "filename": "sine-tones/63hz.wav",
       "duration_ms": 1000,
       "sample_rate": 16000,
@@ -581,7 +1516,8 @@
       "category": "sine-tones",
       "tags": [
         "sine",
-        "tone"
+        "tone",
+        "generated"
       ],
       "event_id": "sine-tones.80hz",
       "description": "1s 正弦波テストトーン (80 Hz) — urgent 既定",
