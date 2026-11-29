@@ -12,6 +12,7 @@ Hapbeat Studio の変更履歴。形式は [Keep a Changelog](https://keepachang
 - テンプレートのクリップを、分類別の 107 本（`sine-tones` `impact` `hand-ui` `shot-charge` `loop` `creature` `showcase-kit`）に並べ直した。クリップごとに、使っているデモ・位置・出どころのタグと説明を付け、出どころは `public/library/SOURCES.md` に書いた。取り込んだクリップに説明が付き、検索と、カードに重ねた時の表示で見られる。新しい作業フォルダでは `template/` だけを開き、分類のフォルダは閉じたままにする
 - `fps-sample` のクリップをテンプレートから外した。`showcase-kit` の 4 本（`z2_door_rattle` `z5_shot_light` `z5_shot_heavy` `z5_tar_hit_heavy`）は、スクリプトで合成した波形に差し替えた（名前は同じで、波形は別）。既に取り込んだクリップは作業フォルダに残るので、不要なら OS で削除する
 - 数値のレシピから合成するクリップを 15 本足した（`scripts/synth-clips.json` と `scripts/gen-synth-clips.py`。発砲 6 本・壁の衝撃・重い足音 2 本・心拍 2 本・Showcase 用 4 本）
+- 過去の版のページ（版の切り替えで開く `/vX.Y/`）でも、テンプレートから外した `fps-sample` の `gunshot_1`〜`gunshot_6` と、`showcase-kit` の 4 本（`z2_door_rattle` `z5_shot_light` `z5_shot_heavy` `z5_tar_hit_heavy`）を配らないようにした
 
 ## [1.0.0] - 2026-11-06
 
