@@ -1686,10 +1686,11 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const clip: LibraryClip = {
       id: generateId(),
       name: meta.name,
-      // Preserve the source filename in `note` (same rule as
-      // `addClipFromFile`) so user-side rename doesn't lose the
-      // waveform-descriptive label.
-      note: meta.filename,
+      // The built-in's description goes in `note`, so search and the
+      // details view show what the clip is for; without a description,
+      // the source filename (same rule as `addClipFromFile`). The
+      // filename itself stays in `sourceFilename`.
+      note: meta.description || meta.filename,
       tags: [...meta.tags],
       group: meta.category,
       duration: meta.duration_ms / 1000,
@@ -1757,9 +1758,9 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         const clip: LibraryClip = {
           id: generateId(),
           name: meta.name,
-          // Preserve the source filename in `note` for later reference
-          // (see `addClipFromFile` comment) — survives any user rename.
-          note: meta.filename,
+          // The description goes in `note` (searchable, shown in the
+          // details); the source filename when there is none.
+          note: meta.description || meta.filename,
           tags: [...meta.tags],
           group: meta.category || 'template',
           duration: meta.duration_ms / 1000,
