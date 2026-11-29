@@ -34,6 +34,12 @@ export interface LibraryClip {
    * ClipEditModal. Persisted in clipsMeta.json.
    */
   note?: string
+  /**
+   * Description of a built-in clip (from the built-in index), set at
+   * import. Separate from the user's `note` and not carried into Kits.
+   * Persisted in clipsMeta.json.
+   */
+  description?: string
 }
 
 /** Library amp preset - clipId → clip gain のマップ */

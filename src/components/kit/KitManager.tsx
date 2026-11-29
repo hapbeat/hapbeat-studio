@@ -1193,9 +1193,10 @@ function ClipRow({
       dataCardId={clip.id}
       wiper={null}
       title={
-        clip.note
-          ? `${clip.note}\n\n${metaSummary}${clip.tags.length > 0 ? ` | tags: ${clip.tags.join(', ')}` : ''}`
-          : `${metaSummary}${clip.tags.length > 0 ? ` | tags: ${clip.tags.join(', ')}` : ''}`
+        // Built-in description first, then the note, then the meta summary.
+        [clip.description, clip.note, `${metaSummary}${clip.tags.length > 0 ? ` | tags: ${clip.tags.join(', ')}` : ''}`]
+          .filter(Boolean)
+          .join('\n\n')
       }
       drag={{ type: DND_TYPE_CLIP, payload: clip.id, dragTitle: 'ドラッグして Kit に追加' }}
       onRenameCommit={(next) => { void onRenameCommit(next) }}
