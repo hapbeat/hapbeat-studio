@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { INITIAL_LED_CONFIG } from './templates'
+import { INITIAL_LED_CONFIG, migrateSavedLedConfig } from './templates'
 import { toFirmwareFormat, type DisplaySavedState } from './displayLayoutIO'
 import { DEFAULT_SIM_STATE } from './displayPreview'
 import {
@@ -26,12 +26,15 @@ describe('LED の装着位置の条件 (pos_<position>)', () => {
     expect(positionMetas.find((m) => m.condition === 'pos_l_wrist')?.label).toBe('装着位置: 左手首')
   })
 
-  it('出荷時の既定: 右手首 = 赤・左手首 = 青、常時点灯、警告より下で接続状態より上', () => {
+  it('Studio の初期値: 右手首 = ロゴの左端 #e22d3f・左手首 = 右端 #00516d、常時点灯、警告より下で接続状態より上', () => {
     const rules = INITIAL_LED_CONFIG.rules
     const r = rules.find((x) => x.condition === 'pos_r_wrist')!
     const l = rules.find((x) => x.condition === 'pos_l_wrist')!
-    expect(r).toMatchObject({ enabled: true, color: [255, 0, 0], blink_sec: 0, fade: false })
-    expect(l).toMatchObject({ enabled: true, color: [0, 0, 255], blink_sec: 0, fade: false })
+    expect(r).toMatchObject({ enabled: true, color: [0xe2, 0x2d, 0x3f], blink_sec: 0, fade: false })
+    expect(l).toMatchObject({ enabled: true, color: [0x00, 0x51, 0x6d], blink_sec: 0, fade: false })
+    // 値の出どころは defaultPositionLedColor ひとつ
+    expect(r.color).toEqual(defaultPositionLedColor('pos_r_wrist'))
+    expect(l.color).toEqual(defaultPositionLedColor('pos_l_wrist'))
     // 全体の明るさ (5) では見分けられないので、個別の明るさを持つ
     expect(r.brightness).toBe(35)
     expect(l.brightness).toBe(35)
@@ -64,7 +67,7 @@ describe('LED の装着位置の条件 (pos_<position>)', () => {
       uiSettings: { ...DEFAULT_UI_SETTINGS },
     }
     const fwRules = toFirmwareFormat(state).led.rules
-    expect(fwRules.find((x) => x.condition === 'pos_r_wrist')).toMatchObject({ color: [255, 0, 0], brightness: 35, priority: 5 })
+    expect(fwRules.find((x) => x.condition === 'pos_r_wrist')).toMatchObject({ color: [0xe2, 0x2d, 0x3f], brightness: 35, priority: 5 })
     expect(fwRules.find((x) => x.condition === 'pos_neck')).toMatchObject({ color: [0, 255, 0], brightness: 35, priority: 5 })
   })
 })
@@ -82,7 +85,7 @@ describe('装着位置の LED の色の共有の処理 (LED 設定と UI 設定�
     const next = setPositionLedColor(base, 'pos_r_wrist', [255, 128, 0])
     expect(findPositionLedRule(next, 'pos_r_wrist')).toMatchObject({ color: [255, 128, 0], brightness: 35, priority: 5 })
     expect(next.rules.length).toBe(base.rules.length)
-    expect(findPositionLedRule(next, 'pos_l_wrist')?.color).toEqual([0, 0, 255])
+    expect(findPositionLedRule(next, 'pos_l_wrist')?.color).toEqual([0x00, 0x51, 0x6d])
   })
 
   it('「なし」(null) でルールを消す。無い位置では何も変えない', () => {
@@ -142,5 +145,34 @@ describe('DEFAULT_LED_RULES の装着位置のルール', () => {
     }
     expect(DEFAULT_LED_RULES.length).toBeLessThanOrEqual(LED_MAX_RULES)
     expect(new Set(DEFAULT_LED_RULES.map((r) => r.id)).size).toBe(DEFAULT_LED_RULES.length)
+  })
+})
+
+describe('保存済みの LED 設定の移行 (migrateSavedLedConfig)', () => {
+  const full = { globalBrightness: 5, rules: INITIAL_LED_CONFIG.rules.map((r) => ({ ...r })) }
+
+  it('「なし」で消した装着位置のルールは、開き直しても足し直さない', () => {
+    const saved = setPositionLedColor(setPositionLedColor(full, 'pos_r_wrist', null), 'pos_l_wrist', null)
+    const migrated = migrateSavedLedConfig(saved)
+    expect(findPositionLedRule(migrated, 'pos_r_wrist')).toBeUndefined()
+    expect(findPositionLedRule(migrated, 'pos_l_wrist')).toBeUndefined()
+    expect(migrated.rules.length).toBe(saved.rules.length)
+  })
+
+  it('装着位置以外で保存に無い条件は、初期値で足し直す', () => {
+    const saved = { ...full, rules: full.rules.filter((r) => r.condition !== 'volume_mute' && r.condition !== 'idle_wifi') }
+    const migrated = migrateSavedLedConfig(saved)
+    for (const c of ['volume_mute', 'idle_wifi']) {
+      expect(migrated.rules.find((r) => r.condition === c)).toEqual(INITIAL_LED_CONFIG.rules.find((r) => r.condition === c))
+    }
+  })
+
+  it('今の条件に無いルールは捨て、保存済みの装着位置のルール (色を変えたもの) は残す', () => {
+    const recoloured = setPositionLedColor(full, 'pos_neck', [0, 255, 0])
+    const saved = { ...recoloured, rules: [...recoloured.rules, { ...recoloured.rules[0], id: 'idle_espnow', condition: 'idle_espnow' as never }] }
+    const migrated = migrateSavedLedConfig(saved)
+    expect(migrated.rules.some((r) => r.id === 'idle_espnow')).toBe(false)
+    expect(findPositionLedRule(migrated, 'pos_neck')?.color).toEqual([0, 255, 0])
+    expect(migrated.globalBrightness).toBe(5)
   })
 })

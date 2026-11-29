@@ -11,7 +11,7 @@ import type {
   LedConfig,
   VolumeConfig,
 } from '@/types/display'
-import { getElementSize, LED_CONDITION_METAS } from '@/types/display'
+import { getElementSize } from '@/types/display'
 import type { DeviceModel, DeviceHardwareSpec } from '@/types/device'
 import { DEVICE_SPECS } from '@/types/device'
 import { ElementPalette, getElementMeta, PALETTE_SECTIONS } from '@/components/common/ElementPalette'
@@ -23,6 +23,7 @@ import {
   buildInitialLayoutByModel,
   INITIAL_PER_BUTTON_ACTIONS,
   INITIAL_LED_CONFIG,
+  migrateSavedLedConfig,
   INITIAL_VOLUME_CONFIG,
   INITIAL_UI_SETTINGS,
   INITIAL_ORIENTATION_BY_MODEL,
@@ -420,15 +421,8 @@ export function DisplayEditor() {
       return structuredClone(INITIAL_LED_CONFIG)
     }
     // Migration: drop rules whose condition no longer exists, re-add missing
-    // default-rule conditions. Baseline は INITIAL_LED_CONFIG を使う。
-    const validConditions = new Set(LED_CONDITION_METAS.map((m) => m.condition))
-    const kept = saved.ledConfig.rules.filter((r) => validConditions.has(r.condition))
-    for (const def of INITIAL_LED_CONFIG.rules) {
-      if (!kept.some((r) => r.condition === def.condition)) {
-        kept.push({ ...def })
-      }
-    }
-    return { ...saved.ledConfig, rules: kept }
+    // default-rule conditions (装着位置は除く)。Baseline は INITIAL_LED_CONFIG。
+    return migrateSavedLedConfig(saved.ledConfig)
   })
   const [volumeConfig, setVolumeConfig] = useState<VolumeConfig>(
     saved?.volumeConfig ?? { ...INITIAL_VOLUME_CONFIG }
