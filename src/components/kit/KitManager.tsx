@@ -1106,7 +1106,7 @@ function ClipsPanel() {
         <input ref={fileInputRef} type="file" accept=".wav,.mp3,.ogg,.flac,.aac,.m4a,audio/*" multiple
           onChange={(e) => e.target.files && handleImport(e.target.files)} style={{ display: 'none' }} />
         <button className="library-btn" onClick={() => fileInputRef.current?.click()}>+ Import</button>
-        <button className="library-btn" onClick={refreshClipsFromDir}>Refresh</button>
+        <button className="library-btn" onClick={refreshClipsFromDir} title={t('kit.rescanTitle')}>{t('kit.rescan')}</button>
       </div>
       <AmpPresetBar />
       <div className="library-list">

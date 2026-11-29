@@ -13,6 +13,7 @@ Hapbeat Studio の変更履歴。形式は [Keep a Changelog](https://keepachang
 - `fps-sample` のクリップをテンプレートから外した。`showcase-kit` の 4 本（`z2_door_rattle` `z5_shot_light` `z5_shot_heavy` `z5_tar_hit_heavy`）は、スクリプトで合成した波形に差し替えた（名前は同じで、波形は別）。既に取り込んだクリップは作業フォルダに残るので、不要なら OS で削除する
 - 数値のレシピから合成するクリップを 15 本足した（`scripts/synth-clips.json` と `scripts/gen-synth-clips.py`。発砲 6 本・壁の衝撃・重い足音 2 本・心拍 2 本・Showcase 用 4 本）
 - 過去の版のページ（版の切り替えで開く `/vX.Y/`）でも、テンプレートから外した `fps-sample` の `gunshot_1`〜`gunshot_6` と、`showcase-kit` の 4 本（`z2_door_rattle` `z5_shot_light` `z5_shot_heavy` `z5_tar_hit_heavy`）を配らないようにした
+- Kit タブのクリップ一覧の「Refresh」ボタンを「⟳ 再読込」（英語は「⟳ Rescan」）に改名した。作業フォルダを読み直して、増えた・消えたファイルを一覧に反映する（動作は同じ）。マウスを乗せると説明が出る
 
 ## [1.0.0] - 2026-11-06
 

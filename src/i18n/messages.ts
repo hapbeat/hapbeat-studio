@@ -1746,6 +1746,8 @@ export const messages = defineMessages({
   'kit.progress.import': { ja: 'ファイルを取り込み中です。しばらくお待ちください…', en: 'Importing files, please wait…' },
   'kit.clipsEmpty': { ja: 'クリップがありません。WAV ファイルをここにドロップするか「+ Import」で追加してください。', en: 'No clips. Drop files here or use + Import.' },
   'kit.clipsNoMatch': { ja: '該当するクリップがありません。', en: 'No match.' },
+  'kit.rescan': { ja: '⟳ 再読込', en: '⟳ Rescan' },
+  'kit.rescanTitle': { ja: '作業フォルダの読み直し（増えた・消えたファイルを一覧に反映）', en: 'Rescan the work folder (picks up added and removed files)' },
   'kit.kitsEmpty': { ja: '上の欄に Kit 名を入力して Enter（または Create）を押すと、Kit を作れます。', en: 'Type a name above and press Enter (or Create).' },
   'kit.eventsEmpty': { ja: 'ここにクリップをドラッグして追加してください。', en: 'Drag clips here.' },
 })
