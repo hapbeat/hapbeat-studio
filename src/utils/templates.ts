@@ -204,7 +204,10 @@ export const INITIAL_PER_BUTTON_ACTIONS: PerButtonActions = {
 }
 
 /** 出荷時の LED 設定 (JSON 由来)。global_brightness=5 は控えめ
- *  (顔のすぐ近くで使う想定で眩しすぎないため)。 */
+ *  (顔のすぐ近くで使う想定で眩しすぎないため)。
+ *  装着位置のルール (右手首 = 赤、左手首 = 青) は警告より下・接続状態より上の
+ *  priority 5 (2 つは同時に真にならない)。全体の 5 では色が見分けられないので、
+ *  個別の明るさ 35 (10 段階の 4) を持つ。 */
 export const INITIAL_LED_CONFIG: LedConfig = {
   globalBrightness: 5,
   rules: [
@@ -212,6 +215,8 @@ export const INITIAL_LED_CONFIG: LedConfig = {
     { id: 'battery_low',       condition: 'battery_low',       enabled: true, color: [255, 120,   0], blink_sec: 2,   fade: true,  priority: 2 },
     { id: 'wifi_disconnected', condition: 'wifi_disconnected', enabled: true, color: [255, 200,   0], blink_sec: 1,   fade: false, priority: 3 },
     { id: 'volume_mute',       condition: 'volume_mute',       enabled: true, color: [180,   0, 255], blink_sec: 0,   fade: false, priority: 4 },
+    { id: 'pos_r_wrist',       condition: 'pos_r_wrist',       enabled: true, color: [255,   0,   0], brightness: 35, blink_sec: 0, fade: false, priority: 5 },
+    { id: 'pos_l_wrist',       condition: 'pos_l_wrist',       enabled: true, color: [  0,   0, 255], brightness: 35, blink_sec: 0, fade: false, priority: 5 },
     { id: 'app_connected',     condition: 'app_connected',     enabled: true, color: [  0,  42, 255], blink_sec: 0,   fade: false, priority: 6 },
     { id: 'idle_wifi',         condition: 'idle_wifi',         enabled: true, color: [  0, 255,   0], blink_sec: 0,   fade: false, priority: 7 },
   ],
