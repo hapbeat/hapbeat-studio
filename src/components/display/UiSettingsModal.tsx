@@ -1,12 +1,14 @@
 import { createPortal } from 'react-dom'
 import type { LedConfig, UiSettings } from '@/types/display'
-import { LED_MAX_RULES, findPositionLedRule, setPositionLedColor } from '@/types/display'
+import { LED_MAX_RULES, defaultPositionLedColor, findPositionLedRule, setPositionLedColor } from '@/types/display'
 import type { ManagerMessage } from '@/types/manager'
 import { useDeviceStore } from '@/stores/deviceStore'
 import { useHelperConnection } from '@/hooks/useHelperConnection'
 import { BRIGHTNESS_STEPS, rawToStep, stepToRaw } from '@/utils/ledBrightness'
 import { useI18n } from '@/i18n/I18nProvider'
 import { POSITION_NAMES, positionLabel, type PositionKey } from '@/components/devices/positions'
+import { ColorHexInput } from '@/components/common/ColorHexInput'
+import type { Rgb } from '@/utils/colorHex'
 import './LedConfigModal.css'
 
 interface UiSettingsModalProps {
@@ -72,14 +74,8 @@ export function UiSettingsModal({
     onUiSettingsChange({ ...uiSettings, hold_feedback_start_ms: clamped })
   }
 
-  const colorToHex = (rgb: [number, number, number]) =>
-    '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('')
-  const hexToColor = (hex: string): [number, number, number] => {
-    const m = hex.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)
-    return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [0, 255, 255]
-  }
-  const handleFeedbackColor = (hex: string) => {
-    onUiSettingsChange({ ...uiSettings, hold_feedback_color: hexToColor(hex) })
+  const handleFeedbackColor = (rgb: Rgb) => {
+    onUiSettingsChange({ ...uiSettings, hold_feedback_color: rgb })
   }
   const handleFeedbackBrightnessStep = (step: number) => {
     // LED 設定の global brightness と同じ 10 段階 (gamma 1.8 テーブル) で扱う
@@ -102,8 +98,8 @@ export function UiSettingsModal({
   const addablePositions = POSITION_NAMES.filter((p) => !positionCycle.includes(p))
   // 位置を並びに足しても LED のルールは作らない (色は利用者が選んだ時だけ作る)
   const ledRulesFull = ledConfig.rules.length >= LED_MAX_RULES
-  const setPositionColor = (pos: PositionKey, hex: string | null) =>
-    onLedChange(setPositionLedColor(ledConfig, pos, hex === null ? null : hexToColor(hex)))
+  const setPositionColor = (pos: PositionKey, rgb: Rgb | null) =>
+    onLedChange(setPositionLedColor(ledConfig, pos, rgb))
 
   return createPortal(
     <>
@@ -211,19 +207,11 @@ export function UiSettingsModal({
 
             <div className="ui-settings-row" style={{ marginTop: 6 }}>
               <span className="ui-settings-row-label">{t('ui.feedbackColor')}</span>
-              <input
-                type="color"
-                value={colorToHex(uiSettings.hold_feedback_color)}
-                onChange={(e) => handleFeedbackColor(e.target.value)}
-                className="ui-settings-color"
+              <ColorHexInput
+                value={uiSettings.hold_feedback_color}
+                onChange={handleFeedbackColor}
+                pickerClassName="ui-settings-color"
                 title={t('ui.feedbackColorTitle')}
-              />
-              <input
-                type="text"
-                value={colorToHex(uiSettings.hold_feedback_color)}
-                onChange={(e) => /^#[0-9a-f]{6}$/i.test(e.target.value) && handleFeedbackColor(e.target.value)}
-                className="ui-settings-num"
-                style={{ width: 88, fontFamily: 'monospace' }}
               />
             </div>
 
@@ -276,14 +264,14 @@ export function UiSettingsModal({
                   <span className="ui-settings-row-label" style={{ fontFamily: 'monospace' }}>
                     {i + 1}. {positionLabel(pos)}
                   </span>
-                  {/* 色の欄はルールの有無で幅を変えない (無い時は破線の枠) */}
+                  {/* 色の欄はルールの有無で幅を変えない (無い時は既定の色を破線の枠で仮に出す) */}
                   <span className="ui-settings-unit">{t('ui.positionLedColor')}</span>
-                  <input
-                    type="color"
-                    value={colorToHex(ledRule?.color ?? [255, 255, 255])}
+                  <ColorHexInput
+                    value={ledRule?.color ?? defaultPositionLedColor(pos as PositionKey)}
+                    tentative={!ledRule}
                     disabled={!ledRule && ledRulesFull}
-                    onChange={(e) => setPositionColor(pos as PositionKey, e.target.value)}
-                    className={`ui-settings-color ${ledRule ? '' : 'is-none'}`}
+                    onChange={(rgb) => setPositionColor(pos as PositionKey, rgb)}
+                    pickerClassName="ui-settings-color"
                     title={!ledRule && ledRulesFull ? t('led.rulesFull', { max: LED_MAX_RULES }) : t('ui.positionLedColorTitle')}
                   />
                   <button type="button" className="btn btn-sm" disabled={!ledRule}

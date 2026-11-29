@@ -3,6 +3,7 @@ import type { LedConfig, LedConditionGroup, LedConditionMeta, LedRule } from '@/
 import { LED_CONDITION_METAS, LED_MAX_RULES, addPositionLedRule } from '@/types/display'
 import type { PositionKey } from '@/components/devices/positions'
 import { BRIGHTNESS_STEPS, rawToStep, stepToRaw } from '@/utils/ledBrightness'
+import { ColorHexInput } from '@/components/common/ColorHexInput'
 import './LedConfigModal.css'
 import { useI18n } from '@/i18n/I18nProvider'
 
@@ -12,16 +13,6 @@ interface LedConfigModalProps {
   ledConfig: LedConfig
   onLedChange: (config: LedConfig) => void
   onClose: () => void
-}
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const m = hex.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)
-  if (!m) return [0, 0, 0]
-  return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)]
 }
 
 // brightness 0-255 ⇄ 10 段階 step の変換は `@/utils/ledBrightness` に集約
@@ -142,10 +133,9 @@ export function LedConfigModal({ ledConfig, onLedChange, onClose }: LedConfigMod
                           <div className="led-rule-settings">
                             <label className="led-setting led-setting-color">
                               <span>{t('led.color')}</span>
-                              <input
-                                type="color"
-                                value={rgbToHex(...rule.color)}
-                                onChange={(e) => updateRule(rule.id, { color: hexToRgb(e.target.value) })}
+                              <ColorHexInput
+                                value={rule.color}
+                                onChange={(color) => updateRule(rule.id, { color })}
                               />
                             </label>
                             <div className="led-setting led-setting-brightness">

@@ -215,9 +215,21 @@ export const LED_CONDITION_METAS: LedConditionMeta[] = [
  *  これを超えた分は機器が黙って読み捨てる。 */
 export const LED_MAX_RULES = 12
 
-/** 装着位置の条件のルールを足すときの初期値 (色は利用者が選ぶ)。 */
+/** 装着位置のルールの既定の色。左右の手首は Hapbeat のロゴのグラデーションの両端
+ *  (右手首 = 左端の赤 #e22d3f、左手首 = 右端の青緑 #00516d)。ほかの位置は白。 */
+const POSITION_LED_DEFAULT_COLORS: Partial<Record<PositionKey, [number, number, number]>> = {
+  pos_r_wrist: [0xe2, 0x2d, 0x3f],
+  pos_l_wrist: [0x00, 0x51, 0x6d],
+}
+
+/** 装着位置のルールを作るときの色 (ルールが無い位置の仮の表示にも使う)。 */
+export function defaultPositionLedColor(condition: PositionKey): [number, number, number] {
+  return [...(POSITION_LED_DEFAULT_COLORS[condition] ?? [255, 255, 255])] as [number, number, number]
+}
+
+/** 装着位置の条件のルールを足すときの初期値。 */
 export function makePositionLedRule(condition: PositionKey): LedRule {
-  return { id: condition, condition, enabled: true, color: [255, 255, 255], brightness: 35, blink_sec: 0, fade: false, priority: 5 }
+  return { id: condition, condition, enabled: true, color: defaultPositionLedColor(condition), brightness: 35, blink_sec: 0, fade: false, priority: 5 }
 }
 
 /** 装着位置のルールを返す (無ければ undefined)。LED 設定と UI 設定の並びが同じルールを読む。 */
@@ -251,8 +263,11 @@ export const DEFAULT_LED_RULES: LedRule[] = [
   { id: 'battery_low',       condition: 'battery_low',       enabled: true, color: [255, 120, 0], blink_sec: 2,   fade: true,  priority: 2 },
   { id: 'wifi_disconnected', condition: 'wifi_disconnected', enabled: true, color: [255, 200, 0], blink_sec: 1,   fade: false, priority: 3 },
   { id: 'volume_mute',       condition: 'volume_mute',       enabled: true, color: [180, 0, 255], blink_sec: 0,   fade: false, priority: 4 },
-  { id: 'idle_wifi',         condition: 'idle_wifi',         enabled: true, color: [0, 60, 0],    blink_sec: 0,   fade: false, priority: 5 },
-  { id: 'app_connected',     condition: 'app_connected',     enabled: true, color: [0, 0, 80],    blink_sec: 2,   fade: true,  priority: 6 },
+  // 装着位置 (左右の手首): 警告より下、待機・アプリ接続の表示より上 (ファームの既定の並びと同じ)
+  makePositionLedRule('pos_r_wrist'),
+  makePositionLedRule('pos_l_wrist'),
+  { id: 'idle_wifi',         condition: 'idle_wifi',         enabled: true, color: [0, 60, 0],    blink_sec: 0,   fade: false, priority: 6 },
+  { id: 'app_connected',     condition: 'app_connected',     enabled: true, color: [0, 0, 80],    blink_sec: 2,   fade: true,  priority: 7 },
 ]
 
 // ========================================

@@ -11,6 +11,8 @@ import {
   findPositionLedRule,
   removePositionLedRule,
   setPositionLedColor,
+  defaultPositionLedColor,
+  DEFAULT_LED_RULES,
   DEFAULT_VOLUME_CONFIG,
   DEFAULT_UI_SETTINGS,
 } from '@/types/display'
@@ -100,5 +102,45 @@ describe('装着位置の LED の色の共有の処理 (LED 設定と UI 設定�
 
   it('既にある位置を足しても重ならない', () => {
     expect(addPositionLedRule(base, 'pos_r_wrist')).toBe(base)
+  })
+
+  it('新しく作る位置のルールの既定の色: 右手首 = ロゴの左端 #e22d3f、左手首 = 右端 #00516d、ほかは白', () => {
+    expect(makePositionLedRule('pos_r_wrist').color).toEqual([0xe2, 0x2d, 0x3f])
+    expect(makePositionLedRule('pos_l_wrist').color).toEqual([0x00, 0x51, 0x6d])
+    expect(makePositionLedRule('pos_neck').color).toEqual([255, 255, 255])
+    const noWrists = { globalBrightness: 5, rules: base.rules.filter((r) => r.condition !== 'pos_r_wrist' && r.condition !== 'pos_l_wrist') }
+    expect(findPositionLedRule(addPositionLedRule(noWrists, 'pos_l_wrist'), 'pos_l_wrist')?.color).toEqual([0x00, 0x51, 0x6d])
+  })
+
+  it('既定の色は呼ぶたびに別の配列 (ルールの色を書き換えても既定は変わらない)', () => {
+    const a = defaultPositionLedColor('pos_r_wrist')
+    a[0] = 0
+    expect(defaultPositionLedColor('pos_r_wrist')).toEqual([0xe2, 0x2d, 0x3f])
+  })
+
+  it('仮の色と同じ色で確定しても、ルールが無い位置にはルールができる', () => {
+    const noLeft = { globalBrightness: 5, rules: base.rules.filter((r) => r.condition !== 'pos_l_wrist') }
+    const next = setPositionLedColor(noLeft, 'pos_l_wrist', defaultPositionLedColor('pos_l_wrist'))
+    expect(findPositionLedRule(next, 'pos_l_wrist')).toEqual(makePositionLedRule('pos_l_wrist'))
+  })
+})
+
+describe('DEFAULT_LED_RULES の装着位置のルール', () => {
+  it('右手首 = #e22d3f・左手首 = #00516d を makePositionLedRule の既定で持つ', () => {
+    expect(DEFAULT_LED_RULES.find((r) => r.condition === 'pos_r_wrist')).toEqual(makePositionLedRule('pos_r_wrist'))
+    expect(DEFAULT_LED_RULES.find((r) => r.condition === 'pos_l_wrist')).toEqual(makePositionLedRule('pos_l_wrist'))
+  })
+
+  it('優先度は警告より下、待機・アプリ接続の表示より上。数は上限以内、id は重ならない', () => {
+    const prio = (c: string) => DEFAULT_LED_RULES.find((x) => x.condition === c)!.priority
+    for (const pos of ['pos_r_wrist', 'pos_l_wrist']) {
+      for (const warn of ['battery_critical', 'battery_low', 'wifi_disconnected', 'volume_mute']) {
+        expect(prio(warn)).toBeLessThan(prio(pos))
+      }
+      expect(prio(pos)).toBeLessThan(prio('idle_wifi'))
+      expect(prio(pos)).toBeLessThan(prio('app_connected'))
+    }
+    expect(DEFAULT_LED_RULES.length).toBeLessThanOrEqual(LED_MAX_RULES)
+    expect(new Set(DEFAULT_LED_RULES.map((r) => r.id)).size).toBe(DEFAULT_LED_RULES.length)
   })
 })
