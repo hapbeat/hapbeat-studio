@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import type { LedConfig, LedConditionGroup, LedConditionMeta, LedRule } from '@/types/display'
-import { LED_CONDITION_METAS, LED_MAX_RULES, makePositionLedRule } from '@/types/display'
+import { LED_CONDITION_METAS, LED_MAX_RULES, addPositionLedRule } from '@/types/display'
 import type { PositionKey } from '@/components/devices/positions'
 import { BRIGHTNESS_STEPS, rawToStep, stepToRaw } from '@/utils/ledBrightness'
 import './LedConfigModal.css'
@@ -39,8 +39,9 @@ export function LedConfigModal({ ledConfig, onLedChange, onClose }: LedConfigMod
   }
 
   // 装着位置のルールは既定の 2 つ (左右の手首) 以外は持たず、チェックで足す
+  // (UI 設定の「装着位置の切り替え」の色と同じルールを読み書きする)
   const addPositionRule = (condition: PositionKey) => {
-    onLedChange({ ...ledConfig, rules: [...ledConfig.rules, makePositionLedRule(condition)] })
+    onLedChange(addPositionLedRule(ledConfig, condition))
   }
   const rulesFull = ledConfig.rules.length >= LED_MAX_RULES
 

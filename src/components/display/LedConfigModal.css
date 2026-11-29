@@ -455,6 +455,14 @@
   background: transparent;
   cursor: pointer;
 }
+/* 装着位置の LED のルールが無い (色「なし」) とき。大きさは変えずに破線と半透明で示す */
+.ui-settings-color.is-none {
+  border-style: dashed;
+  opacity: 0.35;
+}
+.ui-settings-color:disabled {
+  cursor: not-allowed;
+}
 
 /* Hold タイムライン (タップ → 発火予告 → 発火) */
 .hold-timeline {

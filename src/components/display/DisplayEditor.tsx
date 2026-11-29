@@ -1356,6 +1356,8 @@ export function DisplayEditor() {
         <UiSettingsModal
           uiSettings={uiSettings}
           onUiSettingsChange={setUiSettings}
+          ledConfig={ledConfig}
+          onLedChange={setLedConfig}
           managerSend={managerSend}
           onClose={() => setUiSettingsModalOpen(false)}
         />

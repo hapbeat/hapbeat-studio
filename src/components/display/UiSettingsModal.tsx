@@ -1,16 +1,20 @@
 import { createPortal } from 'react-dom'
-import type { UiSettings } from '@/types/display'
+import type { LedConfig, UiSettings } from '@/types/display'
+import { LED_MAX_RULES, findPositionLedRule, setPositionLedColor } from '@/types/display'
 import type { ManagerMessage } from '@/types/manager'
 import { useDeviceStore } from '@/stores/deviceStore'
 import { useHelperConnection } from '@/hooks/useHelperConnection'
 import { BRIGHTNESS_STEPS, rawToStep, stepToRaw } from '@/utils/ledBrightness'
 import { useI18n } from '@/i18n/I18nProvider'
-import { POSITION_NAMES, positionLabel } from '@/components/devices/positions'
+import { POSITION_NAMES, positionLabel, type PositionKey } from '@/components/devices/positions'
 import './LedConfigModal.css'
 
 interface UiSettingsModalProps {
   uiSettings: UiSettings
   onUiSettingsChange: (settings: UiSettings) => void
+  /** 並びの各行の LED の色は、LED 設定の「装着位置」と同じルール (`pos_<位置>`) を読み書きする */
+  ledConfig: LedConfig
+  onLedChange: (config: LedConfig) => void
   /**
    * Connected manager send-fn. OLED 輝度はピックアップした瞬間に
    * `set_oled_brightness` で全選択デバイスへ即時反映する。値の永続化は
@@ -31,6 +35,8 @@ const HOLD_PRESETS = [600, 800, 1000, 1200, 1500, 2000]
 export function UiSettingsModal({
   uiSettings,
   onUiSettingsChange,
+  ledConfig,
+  onLedChange,
   managerSend,
   onClose,
 }: UiSettingsModalProps) {
@@ -94,6 +100,10 @@ export function UiSettingsModal({
     setPositionCycle(next)
   }
   const addablePositions = POSITION_NAMES.filter((p) => !positionCycle.includes(p))
+  // 位置を並びに足しても LED のルールは作らない (色は利用者が選んだ時だけ作る)
+  const ledRulesFull = ledConfig.rules.length >= LED_MAX_RULES
+  const setPositionColor = (pos: PositionKey, hex: string | null) =>
+    onLedChange(setPositionLedColor(ledConfig, pos, hex === null ? null : hexToColor(hex)))
 
   return createPortal(
     <>
@@ -258,11 +268,27 @@ export function UiSettingsModal({
             {positionCycle.length === 0 ? (
               <div className="ui-settings-hint-block">{t('ui.positionCycleEmpty')}</div>
             ) : (
-              positionCycle.map((pos, i) => (
+              positionCycle.map((pos, i) => {
+                // 並びの値は POSITION_NAMES から選んだもの (positionLabel と同じ前提)
+                const ledRule = findPositionLedRule(ledConfig, pos as PositionKey)
+                return (
                 <div key={pos} className="ui-settings-row" style={{ marginTop: 4 }}>
                   <span className="ui-settings-row-label" style={{ fontFamily: 'monospace' }}>
                     {i + 1}. {positionLabel(pos)}
                   </span>
+                  {/* 色の欄はルールの有無で幅を変えない (無い時は破線の枠) */}
+                  <span className="ui-settings-unit">{t('ui.positionLedColor')}</span>
+                  <input
+                    type="color"
+                    value={colorToHex(ledRule?.color ?? [255, 255, 255])}
+                    disabled={!ledRule && ledRulesFull}
+                    onChange={(e) => setPositionColor(pos as PositionKey, e.target.value)}
+                    className={`ui-settings-color ${ledRule ? '' : 'is-none'}`}
+                    title={!ledRule && ledRulesFull ? t('led.rulesFull', { max: LED_MAX_RULES }) : t('ui.positionLedColorTitle')}
+                  />
+                  <button type="button" className="btn btn-sm" disabled={!ledRule}
+                    title={t('ui.positionLedNoneTitle')}
+                    onClick={() => setPositionColor(pos as PositionKey, null)}>{t('ui.positionLedNone')}</button>
                   <button type="button" className="btn btn-sm" disabled={i === 0}
                     title={t('ui.positionCycleUp')} onClick={() => movePosition(i, -1)}>↑</button>
                   <button type="button" className="btn btn-sm" disabled={i === positionCycle.length - 1}
@@ -271,7 +297,8 @@ export function UiSettingsModal({
                     title={t('ui.positionCycleRemove')}
                     onClick={() => setPositionCycle(positionCycle.filter((p) => p !== pos))}>×</button>
                 </div>
-              ))
+                )
+              })
             )}
             <div className="ui-settings-row" style={{ marginTop: 6 }}>
               <select

@@ -1080,6 +1080,8 @@ export const messages = defineMessages({
   'ui.positionCycleUp': { ja: '上へ', en: 'Move up' },
   'ui.positionCycleDown': { ja: '下へ', en: 'Move down' },
   'ui.positionCycleRemove': { ja: '外す', en: 'Remove' },
+  'ui.positionLedColor': { ja: 'LED の色', en: 'LED colour' }, 'ui.positionLedColorTitle': { ja: 'この装着位置のときの LED の色（LED 設定の「装着位置」と同じ設定）', en: 'LED colour while worn at this position (same setting as "Wear position" in the LED settings)' },
+  'ui.positionLedNone': { ja: 'なし', en: 'None' }, 'ui.positionLedNoneTitle': { ja: 'この位置の LED の色を外し、アプリ接続状態の色に戻す', en: 'Remove the LED colour for this position; it shows the app connection state colour' },
   'ui.showHoldHint': { ja: '無効の場合、Hold 中は LED 色変化のみで知らせます（短押し時の位置/グループ表示が隠されないように既定 OFF）。', en: 'When disabled, only the LED color change signals hold. It defaults off so short-press position/group text stays visible.' },
   'ui.deployNote': { ja: '※ ここでの設定はモーダルを閉じても Deploy を押すまで本体に書き込まれません（OLED 輝度のスライダー操作は除く）。', en: '※ These settings are not written to the device until you press Deploy, even after closing this modal (except OLED brightness slider changes).' },
   'ui.tapRange': { ja: '短押し範囲: 0〜{ms}ms', en: 'Short-press range: 0–{ms} ms' },

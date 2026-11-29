@@ -220,6 +220,32 @@ export function makePositionLedRule(condition: PositionKey): LedRule {
   return { id: condition, condition, enabled: true, color: [255, 255, 255], brightness: 35, blink_sec: 0, fade: false, priority: 5 }
 }
 
+/** 装着位置のルールを返す (無ければ undefined)。LED 設定と UI 設定の並びが同じルールを読む。 */
+export function findPositionLedRule(config: LedConfig, condition: PositionKey): LedRule | undefined {
+  return config.rules.find((r) => r.condition === condition)
+}
+
+/** 装着位置のルールを足す。既にある・上限 (LED_MAX_RULES) に達しているときは元のまま返す。 */
+export function addPositionLedRule(config: LedConfig, condition: PositionKey, color?: [number, number, number]): LedConfig {
+  if (findPositionLedRule(config, condition) || config.rules.length >= LED_MAX_RULES) return config
+  const rule = makePositionLedRule(condition)
+  return { ...config, rules: [...config.rules, color ? { ...rule, color } : rule] }
+}
+
+/** 装着位置のルールの色を決める。ルールが無ければ既定 (makePositionLedRule) で作る。
+ *  `null` は「なし」= ルールを消す (その位置はアプリ接続状態の色に戻る)。 */
+export function setPositionLedColor(config: LedConfig, condition: PositionKey, color: [number, number, number] | null): LedConfig {
+  if (color === null) return removePositionLedRule(config, condition)
+  if (!findPositionLedRule(config, condition)) return addPositionLedRule(config, condition, color)
+  return { ...config, rules: config.rules.map((r) => r.condition === condition ? { ...r, color } : r) }
+}
+
+/** 装着位置のルールを消す。無ければ元のまま返す。 */
+export function removePositionLedRule(config: LedConfig, condition: PositionKey): LedConfig {
+  if (!findPositionLedRule(config, condition)) return config
+  return { ...config, rules: config.rules.filter((r) => r.condition !== condition) }
+}
+
 export const DEFAULT_LED_RULES: LedRule[] = [
   { id: 'battery_critical',  condition: 'battery_critical',  enabled: true, color: [255, 0, 0],   blink_sec: 0.5, fade: false, priority: 1 },
   { id: 'battery_low',       condition: 'battery_low',       enabled: true, color: [255, 120, 0], blink_sec: 2,   fade: true,  priority: 2 },

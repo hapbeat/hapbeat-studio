@@ -7,6 +7,10 @@ import {
   LED_CONDITION_METAS,
   LED_MAX_RULES,
   makePositionLedRule,
+  addPositionLedRule,
+  findPositionLedRule,
+  removePositionLedRule,
+  setPositionLedColor,
   DEFAULT_VOLUME_CONFIG,
   DEFAULT_UI_SETTINGS,
 } from '@/types/display'
@@ -60,5 +64,41 @@ describe('LED の装着位置の条件 (pos_<position>)', () => {
     const fwRules = toFirmwareFormat(state).led.rules
     expect(fwRules.find((x) => x.condition === 'pos_r_wrist')).toMatchObject({ color: [255, 0, 0], brightness: 35, priority: 5 })
     expect(fwRules.find((x) => x.condition === 'pos_neck')).toMatchObject({ color: [0, 255, 0], brightness: 35, priority: 5 })
+  })
+})
+
+describe('装着位置の LED の色の共有の処理 (LED 設定と UI 設定の並びが同じルールを使う)', () => {
+  const base = { globalBrightness: 5, rules: INITIAL_LED_CONFIG.rules }
+
+  it('ルールが無い位置に色を付けると、既定 (明るさ 35・優先度 5・常灯) で作る', () => {
+    const next = setPositionLedColor(base, 'pos_chest', [0, 255, 0])
+    expect(findPositionLedRule(next, 'pos_chest')).toEqual({ ...makePositionLedRule('pos_chest'), color: [0, 255, 0] })
+    expect(next.rules.length).toBe(base.rules.length + 1)
+  })
+
+  it('ある位置の色を変えると、そのルールの色だけが変わる (ルールは増えない)', () => {
+    const next = setPositionLedColor(base, 'pos_r_wrist', [255, 128, 0])
+    expect(findPositionLedRule(next, 'pos_r_wrist')).toMatchObject({ color: [255, 128, 0], brightness: 35, priority: 5 })
+    expect(next.rules.length).toBe(base.rules.length)
+    expect(findPositionLedRule(next, 'pos_l_wrist')?.color).toEqual([0, 0, 255])
+  })
+
+  it('「なし」(null) でルールを消す。無い位置では何も変えない', () => {
+    const next = setPositionLedColor(base, 'pos_l_wrist', null)
+    expect(findPositionLedRule(next, 'pos_l_wrist')).toBeUndefined()
+    expect(next.rules.length).toBe(base.rules.length - 1)
+    expect(removePositionLedRule(base, 'pos_neck')).toBe(base)
+  })
+
+  it('上限 (LED_MAX_RULES) に達していると新しい位置のルールは作らない', () => {
+    let full = base
+    for (const pos of POSITION_NAMES) full = addPositionLedRule(full, pos)
+    expect(full.rules.length).toBe(LED_MAX_RULES)
+    const missing = POSITION_NAMES.find((p) => !findPositionLedRule(full, p))!
+    expect(setPositionLedColor(full, missing, [0, 255, 0])).toBe(full)
+  })
+
+  it('既にある位置を足しても重ならない', () => {
+    expect(addPositionLedRule(base, 'pos_r_wrist')).toBe(base)
   })
 })
