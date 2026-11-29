@@ -1,0 +1,167 @@
+{
+  "sample_rate": 16000,
+  "clips": [
+    {
+      "category": "shot-charge", "name": "gunshot_1", "duration_ms": 94, "channels": 1, "peak": 0.87,
+      "bursts": [
+        {"at_ms": 0, "level": 1.0, "attack_ms": 40, "decay_ms": 35}
+      ],
+      "partials": [
+        {"hz": 54, "weight": 0.25},
+        {"hz": 79, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "shot-charge", "name": "gunshot_2", "duration_ms": 90, "channels": 1, "peak": 1.0,
+      "bursts": [
+        {"at_ms": 3, "level": 1.0, "attack_ms": 40, "decay_ms": 20}
+      ],
+      "partials": [
+        {"hz": 76, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "shot-charge", "name": "gunshot_3", "duration_ms": 100, "channels": 1, "peak": 0.88,
+      "bursts": [
+        {"at_ms": 14, "level": 0.2, "attack_ms": 15, "decay_ms": 300},
+        {"at_ms": 22, "level": 1.0, "attack_ms": 25, "decay_ms": 20}
+      ],
+      "partials": [
+        {"hz": 65, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "shot-charge", "name": "gunshot_4", "duration_ms": 109, "channels": 1, "peak": 0.84,
+      "bursts": [
+        {"at_ms": 11, "level": 1.0, "attack_ms": 40, "decay_ms": 20},
+        {"at_ms": 18, "level": 0.4, "attack_ms": 4, "decay_ms": 100}
+      ],
+      "partials": [
+        {"hz": 69, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "shot-charge", "name": "gunshot_5", "duration_ms": 95, "channels": 1, "peak": 0.87,
+      "bursts": [
+        {"at_ms": 23, "level": 1.0, "attack_ms": 25, "decay_ms": 10}
+      ],
+      "partials": [
+        {"hz": 74, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "shot-charge", "name": "gunshot_6", "duration_ms": 81, "channels": 1, "peak": 0.97,
+      "bursts": [
+        {"at_ms": 15, "level": 0.8, "attack_ms": 15, "decay_ms": 60},
+        {"at_ms": 50, "level": 1.0, "attack_ms": 2, "decay_ms": 5}
+      ],
+      "partials": [
+        {"hz": 73, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "impact", "name": "wall_bump", "duration_ms": 153, "channels": 1, "peak": 1.0,
+      "bursts": [
+        {"at_ms": 2, "level": 1.0, "attack_ms": 25, "decay_ms": 900}
+      ],
+      "partials": [
+        {"hz": 162, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "impact", "name": "heavy_step_a", "duration_ms": 700, "channels": 1, "peak": 0.94,
+      "bursts": [
+        {"at_ms": 30, "level": 0.8, "attack_ms": 40, "decay_ms": 300},
+        {"at_ms": 276, "level": 1.0, "attack_ms": 2, "decay_ms": 20},
+        {"at_ms": 348, "level": 0.7, "attack_ms": 2, "decay_ms": 35}
+      ],
+      "partials": [
+        {"hz": 22, "weight": 0.45},
+        {"hz": 34, "weight": 1.0},
+        {"hz": 51, "weight": 0.85}
+      ]
+    },
+    {
+      "category": "impact", "name": "heavy_step_b", "duration_ms": 700, "channels": 1, "peak": 0.94,
+      "bursts": [
+        {"at_ms": 36, "level": 0.4, "attack_ms": 40, "decay_ms": 300},
+        {"at_ms": 138, "level": 1.0, "attack_ms": 25, "decay_ms": 35},
+        {"at_ms": 264, "level": 1.0, "attack_ms": 25, "decay_ms": 5},
+        {"at_ms": 372, "level": 0.7, "attack_ms": 8, "decay_ms": 60}
+      ],
+      "partials": [
+        {"hz": 22, "weight": 1.0},
+        {"hz": 34, "weight": 0.9},
+        {"hz": 51, "weight": 0.55}
+      ]
+    },
+    {
+      "category": "creature", "name": "heartbeat_low", "duration_ms": 267, "channels": 1, "peak": 0.86,
+      "bursts": [
+        {"at_ms": 16, "level": 0.8, "attack_ms": 40, "decay_ms": 20},
+        {"at_ms": 62, "level": 1.0, "attack_ms": 4, "decay_ms": 5},
+        {"at_ms": 110, "level": 0.4, "attack_ms": 8, "decay_ms": 35}
+      ],
+      "partials": [
+        {"hz": 26, "weight": 1.0},
+        {"hz": 89, "weight": 0.7}
+      ]
+    },
+    {
+      "category": "creature", "name": "heartbeat_high", "duration_ms": 112, "channels": 1, "peak": 0.66,
+      "bursts": [
+        {"at_ms": 6, "level": 1.0, "attack_ms": 15, "decay_ms": 10},
+        {"at_ms": 16, "level": 1.0, "attack_ms": 4, "decay_ms": 5},
+        {"at_ms": 50, "level": 0.55, "attack_ms": 15, "decay_ms": 5}
+      ],
+      "partials": [
+        {"hz": 103, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "showcase-kit", "name": "z5_shot_light", "duration_ms": 94, "channels": 1, "peak": 0.87,
+      "bursts": [
+        {"at_ms": 0, "level": 1.0, "attack_ms": 40, "decay_ms": 35}
+      ],
+      "partials": [
+        {"hz": 54, "weight": 0.25},
+        {"hz": 79, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "showcase-kit", "name": "z5_shot_heavy", "duration_ms": 471, "channels": 1, "peak": 0.89,
+      "bursts": [
+        {"at_ms": 8, "level": 0.5, "attack_ms": 40, "decay_ms": 60},
+        {"at_ms": 70, "level": 1.0, "attack_ms": 8, "decay_ms": 5},
+        {"at_ms": 98, "level": 0.85, "attack_ms": 15, "decay_ms": 5}
+      ],
+      "partials": [
+        {"hz": 59, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "showcase-kit", "name": "z5_tar_hit_heavy", "duration_ms": 844, "channels": 2, "peak": 0.93,
+      "bursts": [
+        {"at_ms": 0, "level": 0.35, "attack_ms": 25, "decay_ms": 300},
+        {"at_ms": 9, "level": 1.0, "attack_ms": 8, "decay_ms": 5},
+        {"at_ms": 42, "level": 1.0, "attack_ms": 15, "decay_ms": 5},
+        {"at_ms": 285, "level": 0.85, "attack_ms": 25, "decay_ms": 5}
+      ],
+      "partials": [
+        {"hz": 30, "weight": 1.0}
+      ]
+    },
+    {
+      "category": "showcase-kit", "name": "z2_door_rattle", "duration_ms": 544, "channels": 2, "peak": 0.96,
+      "bursts": [
+        {"at_ms": 70, "level": 0.75, "attack_ms": 4, "decay_ms": 20},
+        {"at_ms": 205, "level": 0.4, "attack_ms": 40, "decay_ms": 20},
+        {"at_ms": 345, "level": 1.0, "attack_ms": 25, "decay_ms": 5},
+        {"at_ms": 465, "level": 0.3, "attack_ms": 40, "decay_ms": 300}
+      ],
+      "partials": [
+        {"hz": 23, "weight": 1.0}
+      ]
+    }
+  ]
+}

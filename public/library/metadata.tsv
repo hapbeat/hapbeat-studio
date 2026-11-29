@@ -67,15 +67,26 @@ creature/bite_b.wav		T-Rex: 持っている肉に噛みつかれる（別の波�
 creature/heartbeat.wav		FPS 用に作った候補: 心拍（今のデモでは未使用）	generated	creature.heartbeat
 creature/ghost_left_to_right.wav		FPS 用に作った候補: 左から右へ通り過ぎる気配（今のデモでは未使用）	stereo,generated	creature.ghost_left_to_right
 creature/ghost_right_to_left.wav		FPS 用に作った候補: 右から左へ通り過ぎる気配（今のデモでは未使用）	stereo,generated	creature.ghost_right_to_left
+creature/heartbeat_low.wav		心拍 1 拍（低め）。0.27 秒、26 Hz 中心。スクリプトで合成	generated	creature.heartbeat_low
+creature/heartbeat_high.wav		心拍 1 拍（高め）。0.11 秒、103 Hz 中心。スクリプトで合成	generated	creature.heartbeat_high
 impact/explosion.wav		FPS: ランチャーの弾の爆発（首）。GloveBall: ランチャーが止まる（右足首）	fps,gloveball,neck	impact.explosion
 impact/footstep.wav		FPS: 足音（首）。GloveBall: スポンジのボールを受ける（手首・首）	fps,gloveball,neck,wrist	impact.footstep
 impact/footstep_short.wav		短い足音（0.02 秒）。Studio の以前の FPS のサンプルにあったもの		impact.footstep_short
+impact/wall_bump.wav		壁に当たる硬い衝撃。0.15 秒、162 Hz 中心。スクリプトで合成	generated	impact.wall_bump
+impact/heavy_step_a.wav		重い足音。0.70 秒、34 Hz 中心。スクリプトで合成	generated	impact.heavy_step_a
+impact/heavy_step_b.wav		重い足音（別の波形）。0.70 秒、22 Hz 中心。スクリプトで合成	generated	impact.heavy_step_b
 hand-ui/grab_heavy.wav		Hand Demo: 重い物をつかむ・放す（手首）。GloveBall: バレーボールを受ける（手首・首）	hand-demo,gloveball,wrist,neck	hand-ui.grab_heavy
 shot-charge/shotgun.wav		FPS: ショットガンの発砲（手首・首）	fps,neck,wrist	shot-charge.shotgun
+shot-charge/gunshot_1.wav		短い発砲 1。0.09 秒、79 Hz 中心。スクリプトで合成	generated	shot-charge.gunshot_1
+shot-charge/gunshot_2.wav		短い発砲 2。0.09 秒、76 Hz 中心。スクリプトで合成	generated	shot-charge.gunshot_2
+shot-charge/gunshot_3.wav		短い発砲 3。0.10 秒、65 Hz 中心。スクリプトで合成	generated	shot-charge.gunshot_3
+shot-charge/gunshot_4.wav		短い発砲 4。0.11 秒、69 Hz 中心。スクリプトで合成	generated	shot-charge.gunshot_4
+shot-charge/gunshot_5.wav		短い発砲 5。0.10 秒、74 Hz 中心。スクリプトで合成	generated	shot-charge.gunshot_5
+shot-charge/gunshot_6.wav		短い発砲 6。0.08 秒、73 Hz 中心。スクリプトで合成	generated	shot-charge.gunshot_6
 loop/booster.wav		FPS: ジェットパックを使っている間（首）	fps,neck,loop	loop.booster
 loop/low_rumble.wav		FPS: 迷路に入ってから出るまでの低いうなり（首）	fps,neck,loop	loop.low_rumble
 loop/scratch.wav		Hand Demo: 駒を滑らせている間（手首）。T-Rex: 頭を撫でている間（手首）	hand-demo,trex,wrist,loop,cc-by	loop.scratch
-loop/rub_b.wav		T-Rex: 頭を撫でている間（別の波形）（手首）	trex,wrist,loop	loop.rub_b
+loop/rub_b.wav		T-Rex: 頭を撫でている間（別の波形）（手首）	trex,wrist,loop,cc-by	loop.rub_b
 loop/rub_c.wav		T-Rex: 頭を撫でている間（別の波形）（手首）	trex,wrist,loop,cc-by	loop.rub_c
 showcase-kit/z1_pin_hit.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z1_pin_hit
 showcase-kit/z2_door_close.wav		SDK のサンプルシーン Showcase のクリップ	showcase,cc0	showcase-kit.z2_door_close
@@ -91,3 +102,7 @@ showcase-kit/z4_stream_loop.wav		SDK のサンプルシーン Showcase のクリ
 showcase-kit/z5_charge_loop.wav		SDK のサンプルシーン Showcase のクリップ	showcase,loop,generated	showcase-kit.z5_charge_loop
 showcase-kit/z5_charge_thd.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z5_charge_thd
 showcase-kit/z5_tar_hit_light.wav		SDK のサンプルシーン Showcase のクリップ	showcase	showcase-kit.z5_tar_hit_light
+showcase-kit/z5_shot_light.wav		SDK のサンプルシーン Showcase 用。スクリプトで合成した波形（SDK に入っているものとは別の波形）	showcase,generated	showcase-kit.z5_shot_light
+showcase-kit/z5_shot_heavy.wav		SDK のサンプルシーン Showcase 用。スクリプトで合成した波形（SDK に入っているものとは別の波形）	showcase,generated	showcase-kit.z5_shot_heavy
+showcase-kit/z5_tar_hit_heavy.wav		SDK のサンプルシーン Showcase 用。スクリプトで合成した波形（SDK に入っているものとは別の波形）	showcase,generated	showcase-kit.z5_tar_hit_heavy
+showcase-kit/z2_door_rattle.wav		SDK のサンプルシーン Showcase 用。スクリプトで合成した波形（SDK に入っているものとは別の波形）	showcase,generated	showcase-kit.z2_door_rattle
