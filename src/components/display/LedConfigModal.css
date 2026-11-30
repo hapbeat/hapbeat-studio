@@ -301,6 +301,36 @@
   font-size: 13px;
 }
 
+/* 装着位置: 位置ごとの色の一覧 (見るだけ。色は UI 設定の並びで決める) */
+.led-position-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 6px;
+  padding-left: 22px;
+}
+.led-position-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+}
+.led-position-swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border, #444);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.led-position-where {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  padding-left: 22px;
+}
+
 /* ---- Volume Modal ---- */
 
 .volume-modal-settings {

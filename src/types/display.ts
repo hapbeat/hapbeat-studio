@@ -159,7 +159,9 @@ export type LedCondition =
  * UI 上のグループ分け。
  * - `warning`: 優先度が高く、他のルールより前に発火する例外状態 (バッテリー / Wi-Fi 切断 / ミュート)
  * - `state`: 通常運用での状態遷移 (待機 ⇄ アプリ接続中)
- * - `position`: 装着位置 (`pos_<position>`)。左右の付け替えを色で見分ける用途
+ * - `position`: 装着位置 (`pos_<position>`)。左右の付け替えを色で見分ける用途。
+ *   位置ごとの色は UI 設定の「装着位置の切り替え」の並びで決め、LED 設定では
+ *   表示のオン・オフと明るさ (全部の位置で共通) だけを扱う
  *
  * `idle_fix` / `idle_volume` (mode) や `always` (fallback) は 2026-05-08 に
  * 削除した。Wi-Fi 接続中はほぼ表示されない条件のため、Studio 上で扱う
@@ -232,19 +234,48 @@ export function makePositionLedRule(condition: PositionKey): LedRule {
   return { id: condition, condition, enabled: true, color: defaultPositionLedColor(condition), brightness: 35, blink_sec: 0, fade: false, priority: 5 }
 }
 
-/** 装着位置のルールを返す (無ければ undefined)。LED 設定と UI 設定の並びが同じルールを読む。 */
+/** 装着位置の条件 (`pos_<position>`) か。 */
+export function isPositionLedCondition(condition: LedCondition): condition is PositionKey {
+  return (POSITION_NAMES as readonly string[]).includes(condition)
+}
+
+/** 装着位置のルールの一覧 (config の並びのまま)。 */
+export function positionLedRules(config: LedConfig): LedRule[] {
+  return config.rules.filter((r) => isPositionLedCondition(r.condition))
+}
+
+/** 装着位置のルールを返す (無ければ undefined)。 */
 export function findPositionLedRule(config: LedConfig, condition: PositionKey): LedRule | undefined {
   return config.rules.find((r) => r.condition === condition)
 }
 
-/** 装着位置のルールを足す。既にある・上限 (LED_MAX_RULES) に達しているときは元のまま返す。 */
+/** 装着位置のルールを足す。既にある・上限 (LED_MAX_RULES) に達しているときは元のまま返す。
+ *  表示のオン・オフと明るさは、ほかの装着位置のルールに合わせる
+ *  (LED 設定の「装着位置」は全部の位置で 1 つのチェックと 1 つの明るさ)。 */
 export function addPositionLedRule(config: LedConfig, condition: PositionKey, color?: [number, number, number]): LedConfig {
   if (findPositionLedRule(config, condition) || config.rules.length >= LED_MAX_RULES) return config
-  const rule = makePositionLedRule(condition)
-  return { ...config, rules: [...config.rules, color ? { ...rule, color } : rule] }
+  const sibling = positionLedRules(config)[0]
+  const rule: LedRule = {
+    ...makePositionLedRule(condition),
+    ...(sibling ? { enabled: sibling.enabled, brightness: sibling.brightness } : {}),
+    ...(color ? { color } : {}),
+  }
+  return { ...config, rules: [...config.rules, rule] }
 }
 
-/** 装着位置のルールの色を決める。ルールが無ければ既定 (makePositionLedRule) で作る。
+/** 装着位置の色の表示のオン・オフ (LED 設定のチェック)。全部の装着位置のルールをそろえる。
+ *  色はそのまま残すので、オンに戻すと前の色で点く。 */
+export function setPositionLedsEnabled(config: LedConfig, enabled: boolean): LedConfig {
+  return { ...config, rules: config.rules.map((r) => isPositionLedCondition(r.condition) ? { ...r, enabled } : r) }
+}
+
+/** 装着位置の色の明るさ (0-255)。全部の装着位置のルールで共通。 */
+export function setPositionLedBrightness(config: LedConfig, brightness: number): LedConfig {
+  return { ...config, rules: config.rules.map((r) => isPositionLedCondition(r.condition) ? { ...r, brightness } : r) }
+}
+
+/** 装着位置のルールの色を決める (UI 設定の「装着位置の切り替え」の各行だけが呼ぶ)。
+ *  ルールが無ければ既定 (makePositionLedRule) で作る。
  *  `null` は「なし」= ルールを消す (その位置はアプリ接続状態の色に戻る)。 */
 export function setPositionLedColor(config: LedConfig, condition: PositionKey, color: [number, number, number] | null): LedConfig {
   if (color === null) return removePositionLedRule(config, condition)

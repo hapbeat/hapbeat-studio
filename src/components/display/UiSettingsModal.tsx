@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import type { LedConfig, UiSettings } from '@/types/display'
-import { LED_MAX_RULES, defaultPositionLedColor, findPositionLedRule, setPositionLedColor } from '@/types/display'
+import { LED_MAX_RULES, defaultPositionLedColor, findPositionLedRule, positionLedRules, removePositionLedRule, setPositionLedColor } from '@/types/display'
 import type { ManagerMessage } from '@/types/manager'
 import { useDeviceStore } from '@/stores/deviceStore'
 import { useHelperConnection } from '@/hooks/useHelperConnection'
@@ -14,7 +14,8 @@ import './LedConfigModal.css'
 interface UiSettingsModalProps {
   uiSettings: UiSettings
   onUiSettingsChange: (settings: UiSettings) => void
-  /** 並びの各行の LED の色は、LED 設定の「装着位置」と同じルール (`pos_<位置>`) を読み書きする */
+  /** 装着位置ごとの LED の色 (`pos_<位置>` のルール) は、並びの各行だけで決める。
+   *  LED 設定の「装着位置」は表示のオン・オフと明るさだけ */
   ledConfig: LedConfig
   onLedChange: (config: LedConfig) => void
   /**
@@ -100,6 +101,37 @@ export function UiSettingsModal({
   const ledRulesFull = ledConfig.rules.length >= LED_MAX_RULES
   const setPositionColor = (pos: PositionKey, rgb: Rgb | null) =>
     onLedChange(setPositionLedColor(ledConfig, pos, rgb))
+  // 並びから外すと、その位置の色も外す (色は並びの行でしか決められないため)
+  const removeFromCycle = (pos: string) => {
+    setPositionCycle(positionCycle.filter((p) => p !== pos))
+    onLedChange(removePositionLedRule(ledConfig, pos as PositionKey))
+  }
+  const posLedRules = positionLedRules(ledConfig)
+  // LED 設定で装着位置の色の表示を切っている (色は残っている)
+  const posLedOff = posLedRules.length > 0 && !posLedRules.some((r) => r.enabled)
+  // 並びに無い位置の色 (前の版の LED 設定で足したもの)。外すか並びに入れられるよう出す
+  const outsideRules = posLedRules.filter((r) => !positionCycle.includes(r.condition))
+
+  const colorCells = (pos: PositionKey) => {
+    const ledRule = findPositionLedRule(ledConfig, pos)
+    return (
+      <>
+        {/* 色の欄はルールの有無で幅を変えない (無い時は既定の色を破線の枠で仮に出す)。
+            「LED の色」は節の見出しに書く (行ごとに書くと狭い画面で折り返す) */}
+        <ColorHexInput
+          value={ledRule?.color ?? defaultPositionLedColor(pos)}
+          tentative={!ledRule}
+          disabled={!ledRule && ledRulesFull}
+          onChange={(rgb) => setPositionColor(pos, rgb)}
+          pickerClassName="ui-settings-color"
+          title={!ledRule && ledRulesFull ? t('led.rulesFull', { max: LED_MAX_RULES }) : t('ui.positionLedColorTitle')}
+        />
+        <button type="button" className="btn btn-sm" disabled={!ledRule}
+          title={t('ui.positionLedNoneTitle')}
+          onClick={() => setPositionColor(pos, null)}>{t('ui.positionLedNone')}</button>
+      </>
+    )
+  }
 
   return createPortal(
     <>
@@ -256,37 +288,36 @@ export function UiSettingsModal({
             {positionCycle.length === 0 ? (
               <div className="ui-settings-hint-block">{t('ui.positionCycleEmpty')}</div>
             ) : (
-              positionCycle.map((pos, i) => {
-                // 並びの値は POSITION_NAMES から選んだもの (positionLabel と同じ前提)
-                const ledRule = findPositionLedRule(ledConfig, pos as PositionKey)
-                return (
+              // 並びの値は POSITION_NAMES から選んだもの (positionLabel と同じ前提)
+              positionCycle.map((pos, i) => (
                 <div key={pos} className="ui-settings-row" style={{ marginTop: 4 }}>
                   <span className="ui-settings-row-label" style={{ fontFamily: 'monospace' }}>
                     {i + 1}. {positionLabel(pos)}
                   </span>
-                  {/* 色の欄はルールの有無で幅を変えない (無い時は既定の色を破線の枠で仮に出す) */}
-                  <span className="ui-settings-unit">{t('ui.positionLedColor')}</span>
-                  <ColorHexInput
-                    value={ledRule?.color ?? defaultPositionLedColor(pos as PositionKey)}
-                    tentative={!ledRule}
-                    disabled={!ledRule && ledRulesFull}
-                    onChange={(rgb) => setPositionColor(pos as PositionKey, rgb)}
-                    pickerClassName="ui-settings-color"
-                    title={!ledRule && ledRulesFull ? t('led.rulesFull', { max: LED_MAX_RULES }) : t('ui.positionLedColorTitle')}
-                  />
-                  <button type="button" className="btn btn-sm" disabled={!ledRule}
-                    title={t('ui.positionLedNoneTitle')}
-                    onClick={() => setPositionColor(pos as PositionKey, null)}>{t('ui.positionLedNone')}</button>
+                  {colorCells(pos as PositionKey)}
                   <button type="button" className="btn btn-sm" disabled={i === 0}
                     title={t('ui.positionCycleUp')} onClick={() => movePosition(i, -1)}>↑</button>
                   <button type="button" className="btn btn-sm" disabled={i === positionCycle.length - 1}
                     title={t('ui.positionCycleDown')} onClick={() => movePosition(i, 1)}>↓</button>
                   <button type="button" className="btn btn-sm"
                     title={t('ui.positionCycleRemove')}
-                    onClick={() => setPositionCycle(positionCycle.filter((p) => p !== pos))}>×</button>
+                    onClick={() => removeFromCycle(pos)}>×</button>
                 </div>
-                )
-              })
+              ))
+            )}
+            {outsideRules.map((r) => (
+              <div key={r.id} className="ui-settings-row" style={{ marginTop: 4 }}>
+                <span className="ui-settings-row-label" style={{ fontFamily: 'monospace' }}
+                  title={t('ui.positionOutsideTitle')}>
+                  {positionLabel(r.condition)}（{t('ui.positionOutside')}）
+                </span>
+                {colorCells(r.condition as PositionKey)}
+                <button type="button" className="btn btn-sm"
+                  onClick={() => setPositionCycle([...positionCycle, r.condition])}>{t('ui.positionAddToCycle')}</button>
+              </div>
+            ))}
+            {posLedOff && (
+              <div className="ui-settings-hint-block">{t('ui.positionLedOff')}</div>
             )}
             <div className="ui-settings-row" style={{ marginTop: 6 }}>
               <select

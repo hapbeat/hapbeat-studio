@@ -12,6 +12,10 @@ import {
   removePositionLedRule,
   setPositionLedColor,
   defaultPositionLedColor,
+  isPositionLedCondition,
+  positionLedRules,
+  setPositionLedBrightness,
+  setPositionLedsEnabled,
   DEFAULT_LED_RULES,
   DEFAULT_VOLUME_CONFIG,
   DEFAULT_UI_SETTINGS,
@@ -125,6 +129,43 @@ describe('装着位置の LED の色の共有の処理 (LED 設定と UI 設定�
     const noLeft = { globalBrightness: 5, rules: base.rules.filter((r) => r.condition !== 'pos_l_wrist') }
     const next = setPositionLedColor(noLeft, 'pos_l_wrist', defaultPositionLedColor('pos_l_wrist'))
     expect(findPositionLedRule(next, 'pos_l_wrist')).toEqual(makePositionLedRule('pos_l_wrist'))
+  })
+})
+
+describe('LED 設定の「装着位置」: 表示のオン・オフと明るさ (全部の位置で共通)', () => {
+  const base = { globalBrightness: 5, rules: INITIAL_LED_CONFIG.rules }
+
+  it('positionLedRules は装着位置のルールだけを返す', () => {
+    expect(positionLedRules(base).map((r) => r.condition)).toEqual(['pos_r_wrist', 'pos_l_wrist'])
+    expect(isPositionLedCondition('pos_neck')).toBe(true)
+    expect(isPositionLedCondition('app_connected')).toBe(false)
+  })
+
+  it('オフにすると全部の装着位置のルールが無効になり、色は残る。ほかのルールは変わらない', () => {
+    const off = setPositionLedsEnabled(base, false)
+    expect(positionLedRules(off).every((r) => !r.enabled)).toBe(true)
+    expect(positionLedRules(off).map((r) => r.color)).toEqual(positionLedRules(base).map((r) => r.color))
+    expect(off.rules.filter((r) => !isPositionLedCondition(r.condition))).toEqual(
+      base.rules.filter((r) => !isPositionLedCondition(r.condition)))
+    expect(positionLedRules(setPositionLedsEnabled(off, true)).every((r) => r.enabled)).toBe(true)
+  })
+
+  it('明るさは全部の装着位置のルールにそろえて入り、ほかのルールは変わらない', () => {
+    const next = setPositionLedBrightness(base, 80)
+    expect(positionLedRules(next).map((r) => r.brightness)).toEqual([80, 80])
+    expect(next.rules.find((r) => r.condition === 'app_connected')).toEqual(
+      base.rules.find((r) => r.condition === 'app_connected'))
+  })
+
+  it('UI 設定で新しく色を付けた位置は、今のオン・オフと明るさに合わせる', () => {
+    const offDim = setPositionLedBrightness(setPositionLedsEnabled(base, false), 80)
+    const added = findPositionLedRule(setPositionLedColor(offDim, 'pos_neck', [0, 255, 0]), 'pos_neck')
+    expect(added).toMatchObject({ enabled: false, brightness: 80, color: [0, 255, 0], priority: 5 })
+  })
+
+  it('装着位置のルールが 1 つも無いときに足すと、既定 (オン・明るさ 35)', () => {
+    const none = { globalBrightness: 5, rules: base.rules.filter((r) => !isPositionLedCondition(r.condition)) }
+    expect(findPositionLedRule(addPositionLedRule(none, 'pos_neck'), 'pos_neck')).toEqual(makePositionLedRule('pos_neck'))
   })
 })
 

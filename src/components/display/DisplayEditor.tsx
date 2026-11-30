@@ -1332,6 +1332,7 @@ export function DisplayEditor() {
         <LedConfigModal
           ledConfig={ledConfig}
           onLedChange={setLedConfig}
+          onOpenUiSettings={() => { setLedModalOpen(false); setUiSettingsModalOpen(true) }}
           onClose={() => setLedModalOpen(false)}
         />
       )}
