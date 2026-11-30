@@ -1,26 +1,18 @@
 import { createPortal } from 'react-dom'
 import type { LedConfig, LedConditionGroup, LedConditionMeta, LedRule } from '@/types/display'
-import { LED_CONDITION_METAS } from '@/types/display'
+import { LED_CONDITION_METAS, LED_MAX_RULES, addPositionLedRule } from '@/types/display'
+import type { PositionKey } from '@/components/devices/positions'
 import { BRIGHTNESS_STEPS, rawToStep, stepToRaw } from '@/utils/ledBrightness'
+import { ColorHexInput } from '@/components/common/ColorHexInput'
 import './LedConfigModal.css'
 import { useI18n } from '@/i18n/I18nProvider'
 
-const GROUP_ORDER: LedConditionGroup[] = ['warning', 'state']
+const GROUP_ORDER: LedConditionGroup[] = ['warning', 'position', 'state']
 
 interface LedConfigModalProps {
   ledConfig: LedConfig
   onLedChange: (config: LedConfig) => void
   onClose: () => void
-}
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const m = hex.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)
-  if (!m) return [0, 0, 0]
-  return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)]
 }
 
 // brightness 0-255 ⇄ 10 段階 step の変換は `@/utils/ledBrightness` に集約
@@ -36,6 +28,13 @@ export function LedConfigModal({ ledConfig, onLedChange, onClose }: LedConfigMod
       rules: ledConfig.rules.map((r) => r.id === id ? { ...r, ...patch } : r),
     })
   }
+
+  // 装着位置のルールは既定の 2 つ (左右の手首) 以外は持たず、チェックで足す
+  // (UI 設定の「装着位置の切り替え」の色と同じルールを読み書きする)
+  const addPositionRule = (condition: PositionKey) => {
+    onLedChange(addPositionLedRule(ledConfig, condition))
+  }
+  const rulesFull = ledConfig.rules.length >= LED_MAX_RULES
 
   const setGlobalBrightness = (raw: number) => {
     onLedChange({ ...ledConfig, globalBrightness: raw })
@@ -73,8 +72,8 @@ export function LedConfigModal({ ledConfig, onLedChange, onClose }: LedConfigMod
 
           <div className="led-rules">
             {GROUP_ORDER.map((group) => {
-              const label = group === 'warning' ? t('led.warning') : t('led.state')
-              const note = group === 'warning' ? t('led.warningNote') : t('led.stateNote')
+              const label = group === 'warning' ? t('led.warning') : group === 'position' ? t('led.position') : t('led.state')
+              const note = group === 'warning' ? t('led.warningNote') : group === 'position' ? t('led.positionNote') : t('led.stateNote')
               const groupMetas = LED_CONDITION_METAS.filter((m) => m.group === group)
               if (groupMetas.length === 0) return null
               return (
@@ -92,6 +91,24 @@ export function LedConfigModal({ ledConfig, onLedChange, onClose }: LedConfigMod
                   <div className="led-rule-grid">
                   {groupMetas.map((meta: LedConditionMeta) => {
                     const rule = ledConfig.rules.find((r) => r.condition === meta.condition)
+                    if (!rule && meta.group === 'position') {
+                      return (
+                        <div key={meta.condition} className="led-rule disabled">
+                          <div className="led-rule-header">
+                            <label className="led-rule-toggle" title={rulesFull ? t('led.rulesFull', { max: LED_MAX_RULES }) : undefined}>
+                              <input
+                                type="checkbox"
+                                checked={false}
+                                disabled={rulesFull}
+                                onChange={() => addPositionRule(meta.condition as PositionKey)}
+                              />
+                              <span className="led-rule-name">{meta.label}</span>
+                            </label>
+                            <span className="led-rule-desc">{meta.description}</span>
+                          </div>
+                        </div>
+                      )
+                    }
                     if (!rule) return null
                     const hasOverride = rule.brightness !== undefined
                     const effectiveRaw = hasOverride ? rule.brightness! : globalBrightness
@@ -116,10 +133,9 @@ export function LedConfigModal({ ledConfig, onLedChange, onClose }: LedConfigMod
                           <div className="led-rule-settings">
                             <label className="led-setting led-setting-color">
                               <span>{t('led.color')}</span>
-                              <input
-                                type="color"
-                                value={rgbToHex(...rule.color)}
-                                onChange={(e) => updateRule(rule.id, { color: hexToRgb(e.target.value) })}
+                              <ColorHexInput
+                                value={rule.color}
+                                onChange={(color) => updateRule(rule.id, { color })}
                               />
                             </label>
                             <div className="led-setting led-setting-brightness">

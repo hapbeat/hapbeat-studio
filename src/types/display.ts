@@ -1,4 +1,6 @@
 import type { DeviceModel } from './device'
+import { POSITION_NAMES, type PositionKey } from '@/components/devices/positions'
+import { messages } from '@/i18n/messages'
 
 export interface DisplayElement {
   id: string
@@ -150,18 +152,21 @@ export type LedCondition =
   | 'volume_mute'
   | 'app_connected'
   | 'idle_wifi'
+  /** 今の装着位置が一致するとき真 (contracts display-layout.md「LED のルールの装着位置の条件」) */
+  | PositionKey
 
 /**
  * UI 上のグループ分け。
  * - `warning`: 優先度が高く、他のルールより前に発火する例外状態 (バッテリー / Wi-Fi 切断 / ミュート)
  * - `state`: 通常運用での状態遷移 (待機 ⇄ アプリ接続中)
+ * - `position`: 装着位置 (`pos_<position>`)。左右の付け替えを色で見分ける用途
  *
  * `idle_fix` / `idle_volume` (mode) や `always` (fallback) は 2026-05-08 に
  * 削除した。Wi-Fi 接続中はほぼ表示されない条件のため、Studio 上で扱う
  * 価値が薄かった。ESP-NOW のみで動作させるユースケースが立ち上がった
  * 段階で再導入する想定。
  */
-export type LedConditionGroup = 'warning' | 'state'
+export type LedConditionGroup = 'warning' | 'state' | 'position'
 
 export interface LedRule {
   id: string
@@ -197,15 +202,72 @@ export const LED_CONDITION_METAS: LedConditionMeta[] = [
   // 状態遷移: 待機 ⇄ アプリ接続中
   { condition: 'idle_wifi',         label: '待機',             description: 'Wi-Fi 接続済み・アプリ非接続',   group: 'state' },
   { condition: 'app_connected',     label: 'アプリ接続中',     description: 'アプリから CONNECT_STATUS 受信中', group: 'state' },
+  // 装着位置: 今の position が一致するとき (12 種すべて)
+  ...POSITION_NAMES.map((pos): LedConditionMeta => ({
+    condition: pos,
+    label: `装着位置: ${messages[`position.${pos}`].ja}`,
+    description: `position = ${pos}`,
+    group: 'position',
+  })),
 ]
+
+/** 機器が読むルールの数の上限 (firmware led_controller.h の MAX_LED_RULES)。
+ *  これを超えた分は機器が黙って読み捨てる。 */
+export const LED_MAX_RULES = 12
+
+/** 装着位置のルールの既定の色。左右の手首は Hapbeat のロゴのグラデーションの両端
+ *  (右手首 = 左端の赤 #e22d3f、左手首 = 右端の青緑 #00516d)。ほかの位置は白。 */
+const POSITION_LED_DEFAULT_COLORS: Partial<Record<PositionKey, [number, number, number]>> = {
+  pos_r_wrist: [0xe2, 0x2d, 0x3f],
+  pos_l_wrist: [0x00, 0x51, 0x6d],
+}
+
+/** 装着位置のルールを作るときの色 (ルールが無い位置の仮の表示にも使う)。 */
+export function defaultPositionLedColor(condition: PositionKey): [number, number, number] {
+  return [...(POSITION_LED_DEFAULT_COLORS[condition] ?? [255, 255, 255])] as [number, number, number]
+}
+
+/** 装着位置の条件のルールを足すときの初期値。 */
+export function makePositionLedRule(condition: PositionKey): LedRule {
+  return { id: condition, condition, enabled: true, color: defaultPositionLedColor(condition), brightness: 35, blink_sec: 0, fade: false, priority: 5 }
+}
+
+/** 装着位置のルールを返す (無ければ undefined)。LED 設定と UI 設定の並びが同じルールを読む。 */
+export function findPositionLedRule(config: LedConfig, condition: PositionKey): LedRule | undefined {
+  return config.rules.find((r) => r.condition === condition)
+}
+
+/** 装着位置のルールを足す。既にある・上限 (LED_MAX_RULES) に達しているときは元のまま返す。 */
+export function addPositionLedRule(config: LedConfig, condition: PositionKey, color?: [number, number, number]): LedConfig {
+  if (findPositionLedRule(config, condition) || config.rules.length >= LED_MAX_RULES) return config
+  const rule = makePositionLedRule(condition)
+  return { ...config, rules: [...config.rules, color ? { ...rule, color } : rule] }
+}
+
+/** 装着位置のルールの色を決める。ルールが無ければ既定 (makePositionLedRule) で作る。
+ *  `null` は「なし」= ルールを消す (その位置はアプリ接続状態の色に戻る)。 */
+export function setPositionLedColor(config: LedConfig, condition: PositionKey, color: [number, number, number] | null): LedConfig {
+  if (color === null) return removePositionLedRule(config, condition)
+  if (!findPositionLedRule(config, condition)) return addPositionLedRule(config, condition, color)
+  return { ...config, rules: config.rules.map((r) => r.condition === condition ? { ...r, color } : r) }
+}
+
+/** 装着位置のルールを消す。無ければ元のまま返す。 */
+export function removePositionLedRule(config: LedConfig, condition: PositionKey): LedConfig {
+  if (!findPositionLedRule(config, condition)) return config
+  return { ...config, rules: config.rules.filter((r) => r.condition !== condition) }
+}
 
 export const DEFAULT_LED_RULES: LedRule[] = [
   { id: 'battery_critical',  condition: 'battery_critical',  enabled: true, color: [255, 0, 0],   blink_sec: 0.5, fade: false, priority: 1 },
   { id: 'battery_low',       condition: 'battery_low',       enabled: true, color: [255, 120, 0], blink_sec: 2,   fade: true,  priority: 2 },
   { id: 'wifi_disconnected', condition: 'wifi_disconnected', enabled: true, color: [255, 200, 0], blink_sec: 1,   fade: false, priority: 3 },
   { id: 'volume_mute',       condition: 'volume_mute',       enabled: true, color: [180, 0, 255], blink_sec: 0,   fade: false, priority: 4 },
-  { id: 'idle_wifi',         condition: 'idle_wifi',         enabled: true, color: [0, 60, 0],    blink_sec: 0,   fade: false, priority: 5 },
-  { id: 'app_connected',     condition: 'app_connected',     enabled: true, color: [0, 0, 80],    blink_sec: 2,   fade: true,  priority: 6 },
+  // 装着位置 (左右の手首): 警告より下、待機・アプリ接続の表示より上 (ファームの既定の並びと同じ)
+  makePositionLedRule('pos_r_wrist'),
+  makePositionLedRule('pos_l_wrist'),
+  { id: 'idle_wifi',         condition: 'idle_wifi',         enabled: true, color: [0, 60, 0],    blink_sec: 0,   fade: false, priority: 6 },
+  { id: 'app_connected',     condition: 'app_connected',     enabled: true, color: [0, 0, 80],    blink_sec: 2,   fade: true,  priority: 7 },
 ]
 
 // ========================================

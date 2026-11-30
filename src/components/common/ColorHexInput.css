@@ -1,0 +1,33 @@
+.color-hex-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 等幅で 7 文字 (#rrggbb) が収まる固定幅。不正・仮の表示は枠と文字の色だけで示す */
+.color-hex-text {
+  box-sizing: content-box;
+  width: 7ch;
+  padding: 2px 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  border: 1px solid var(--border, #444);
+  border-radius: 3px;
+  background: var(--bg, #111);
+  color: var(--text, #eee);
+}
+
+.color-hex-text.is-tentative {
+  border-style: dashed;
+  color: var(--text-muted, #888);
+}
+
+.color-hex-text.is-invalid {
+  border-color: var(--danger, #e5484d);
+  color: var(--danger, #e5484d);
+}
+
+.color-hex-text:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
