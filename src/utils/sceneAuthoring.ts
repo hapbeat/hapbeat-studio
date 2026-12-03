@@ -9,6 +9,10 @@ import type { CueTable } from './sceneCueTable'
  */
 
 export interface Authored { events: SceneEvent[]; edits: ViewerEdits }
+/** One authoring change (an undo step): the firings and overrides before / after. */
+export interface AuthorStep { before: Authored; after: Authored }
+/** How much later a duplicated firing lands (s). */
+export const DUPLICATE_DT = 0.2
 
 /** The placeholder event a firing gets when none is picked: 「トン」 with a short click clip of the same name. */
 export const TAP_CUE = 'tap'
@@ -35,6 +39,13 @@ export function addFiring(a: Authored, end: number, t: number, name: string): Au
   const ev: SceneEvent = { t: roundTime(Math.max(0, Math.min(end, t))), name, hand: '', gain: 1 }
   const events = inOrder([...a.events, ev])
   return { events, edits: a.edits, index: events.indexOf(ev) }
+}
+
+/** A new firing per pick (its time clamped to [0, end], its gain), in time order; the new firings' indices in the result. */
+export function duplicateFirings(a: Authored, end: number, picks: readonly { t: number; name: string; gain: number }[]): Authored & { indices: number[] } {
+  const added = picks.map(p => ({ t: roundTime(Math.max(0, Math.min(end, p.t))), name: p.name, hand: '', gain: p.gain }))
+  const events = inOrder([...a.events, ...added])
+  return { events, edits: a.edits, indices: added.map(ev => events.indexOf(ev)) }
 }
 
 /** Without the firings `indices` and their overrides. */

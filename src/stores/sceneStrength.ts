@@ -4,6 +4,7 @@ import { eventRoutes, scaleFiringGain, setFiringGain, setRouteGains } from '@/ut
 import { editOf, serializeViewerEdits, snapTime, type FiringChange, type ViewerEdits } from '@/utils/sceneEdits'
 import { applyTableGains } from '@/utils/sceneVersions'
 import type { CueTable } from '@/utils/sceneCueTable'
+import type { AuthorStep } from '@/utils/sceneAuthoring'
 import { isVideoProject } from '@/utils/sceneData'
 import { shownIndexOf } from '@/utils/sceneTimelineEdit'
 import { boundedRatio, changeTargets, parseTargetKey, rampedNames, scaledValues, setTargetValues, targetKey, targetsOf, targetValues, valuesAt, type GainTarget, type Lane, type TargetChange } from '@/utils/sceneGameEdits'
@@ -33,6 +34,8 @@ export type StrengthEdit =
   | { kind: 'restore'; edits: { before: ViewerEdits; after: ViewerEdits }; table: { before: CueTable; after: CueTable } | null }
   /** A game project's multipliers (sceneGameEdits targets, by targetKey) before / after. */
   | { kind: 'gains'; changes: TargetChange[] }
+  /** A video project's firings added, removed, duplicated or moved to another event (DEC-119): the firings and overrides before / after. */
+  | ({ kind: 'recording' } & AuthorStep)
 export const UNDO_LIMIT = 100
 
 interface SceneStrengthState {
@@ -86,6 +89,13 @@ const toggled = <T,>(set: ReadonlySet<T>, value: T) => { const next = new Set(se
  */
 function apply(edit: StrengthEdit, side: 'before' | 'after'): 'ok' | 'gone' {
   const s = useSceneStore.getState()
+  if (edit.kind === 'recording') {
+    if (!s.root || !isVideoProject(s.lib)) return 'gone'
+    // The firings change under the selection's indices: nothing stays selected.
+    useSceneStrength.setState({ selected: new Set() })
+    void s.restoreAuthored(edit[side])
+    return 'ok'
+  }
   if (edit.kind === 'edits') {
     const events = s.recorded?.full.events ?? []
     if (!s.root || edit[side].some(([i]) => !events[i])) return 'gone'

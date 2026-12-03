@@ -20,6 +20,8 @@ import { useScene } from './sceneContext'
 import { LevelMaps } from './SceneLevelMap'
 import { SceneClipChooser } from './SceneClipChooser'
 import { isVideoProject } from '@/utils/sceneData'
+import { useConfirm } from '@/components/common/useConfirm'
+import { useSceneStrength } from '@/stores/sceneStrength'
 import { JITTER_PCT_MAX, jitterDbToPct, jitterPctToDb, jitterRange } from '@/utils/sceneStrength'
 
 type Edit = (change: (tb: CueTable) => CueTable | null) => boolean
@@ -58,25 +60,64 @@ export function SceneEventPanel() {
   const select = (name: string) => useSceneStore.getState().selectCue(name, sel?.t ?? null)
   const sound = e.sfx ? sfxSounds(e.sfx)[0] : undefined
   const run = data ? sceneSegment(data.full.events, [key], (sound && useSceneStore.getState().sfx[sound]?.duration) || 1) : null
+  const situation = <div className="scene-sec">
+    <Variants table={table} e={e} select={select} edit={edit} />
+    {e.ref.variant !== null && <VariantScale e={e} edit={edit} />}
+    <Falloff table={table} e={e} edit={edit} />
+    {e.ref.variant === null && <Emit table={table} cue={e.ref.cue} edit={edit} />}
+    {run?.repeating && <button type="button" className="scene-icon-btn scene-event-run" title={t('scene.event.runHint')}
+      onClick={ev => { ev.currentTarget.blur(); runtime.audio(); runtime.playFull(Math.max(0, run.marks[0].t - useSceneSettings.getState().leadSec)) }}>{t('scene.event.run', { at: run.marks[0].t.toFixed(1), count: run.marks.filter(m => m.target).length })}</button>}
+  </div>
+  const variation = <div className="scene-sec">
+    <h3>{t('events.variation')}</h3>
+    {e.ref.variant !== null && e.own.variation && <OverrideBar e={e} field="variation" edit={edit} />}
+    <Variation e={e} loop={loop} edit={edit} />
+    {!loop && (e.ref.variant === null || e.own.variation) && <Paired e={e} edit={edit} />}
+  </div>
+  // A video project (DEC-119, A5): the event's name and the haptic first; situations, sound and variation in 「詳細」.
+  if (isVideoProject(lib)) return <div className="scene-cue-panel scene-event">
+    <CuePicker />
+    <EventName table={table} cue={e.ref.cue} edit={edit} />
+    <Clips table={table} e={e} edit={edit} />
+    <details className="scene-sec scene-event-more">
+      <summary>{t('scene.author.more')}</summary>
+      {situation}
+      <Sounds table={table} e={e} edit={edit} />
+      {variation}
+    </details>
+  </div>
   return <div className="scene-cue-panel scene-event">
     <CuePicker />
-    <div className="scene-sec">
-      <Variants table={table} e={e} select={select} edit={edit} />
-      {e.ref.variant !== null && <VariantScale e={e} edit={edit} />}
-      <Falloff table={table} e={e} edit={edit} />
-      {e.ref.variant === null && <Emit table={table} cue={e.ref.cue} edit={edit} />}
-      {run?.repeating && <button type="button" className="scene-icon-btn scene-event-run" title={t('scene.event.runHint')}
-        onClick={ev => { ev.currentTarget.blur(); runtime.audio(); runtime.playFull(Math.max(0, run.marks[0].t - useSceneSettings.getState().leadSec)) }}>{t('scene.event.run', { at: run.marks[0].t.toFixed(1), count: run.marks.filter(m => m.target).length })}</button>}
-    </div>
+    {situation}
     <Sounds table={table} e={e} edit={edit} />
     <Clips table={table} e={e} edit={edit} />
     {loop && e.ref.variant === null && layer && <LevelMaps table={table} layer={layer} cue={e.ref.cue} edit={edit} />}
-    <div className="scene-sec">
-      <h3>{t('events.variation')}</h3>
-      {e.ref.variant !== null && e.own.variation && <OverrideBar e={e} field="variation" edit={edit} />}
-      <Variation e={e} loop={loop} edit={edit} />
-      {!loop && (e.ref.variant === null || e.own.variation) && <Paired e={e} edit={edit} />}
-    </div>
+    {variation}
+  </div>
+}
+
+/** A video project (DEC-119, B3): the event's display name (cue-table `label`; its name stays) and 「イベントの削除」 (its firings with it, asked first). */
+function EventName({ table, cue, edit }: { table: CueTable; cue: string; edit: Edit }) {
+  const { t } = useI18n()
+  const { ask, dialog } = useConfirm()
+  const label = table.cues[cue]?.label ?? ''
+  const count = useSceneStore(s => s.recorded?.full.events.filter(ev => ev.name.split(':')[0] === cue).length ?? 0)
+  const rename = (value: string) => {
+    const v = value.trim()
+    if (v === label) return
+    edit(tb => { const c = tb.cues[cue]; if (!c) return null; const next = { ...c }; if (v) next.label = v; else delete next.label; return { ...tb, cues: { ...tb.cues, [cue]: next } } })
+  }
+  const remove = async () => {
+    if (!await ask({ message: t('scene.author.deleteEventConfirm', { name: label || cue, count }), confirmLabel: t('scene.author.deleteEvent'), danger: true })) return
+    if (await useSceneStore.getState().deleteEvent(cue)) useSceneStrength.setState({ selected: new Set(), undo: [], redo: [] })
+  }
+  return <div className="scene-sec scene-row scene-event-name">
+    <label className="scene-grow" title={t('scene.author.labelHint', { name: cue })}>{t('scene.author.label')}
+      <input key={`${cue}:${label}`} defaultValue={label} placeholder={cue} aria-label={t('scene.author.label')}
+        onBlur={ev => rename(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter' && !ev.nativeEvent.isComposing) ev.currentTarget.blur() }} />
+    </label>
+    <button type="button" className="scene-icon-btn" onClick={() => void remove()}>{t('scene.author.deleteEvent')}</button>
+    {dialog}
   </div>
 }
 

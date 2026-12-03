@@ -20,7 +20,7 @@ import { firingSelectionAt } from '@/utils/sceneTimelineEdit'
 import { SceneContext, type SceneShared } from './sceneContext'
 import { SceneDockLayout } from './SceneDockLayout'
 import { SceneTopBar } from './SceneTopBar'
-import { addFiringNow, removeSelectedFirings } from './sceneAuthorActions'
+import { addFiringNow, duplicateSelectedFirings, removeSelectedFirings } from './sceneAuthorActions'
 import { useSceneKitCheck } from './SceneKitStatus'
 import '@/components/waveform/WaveformEditor.css'
 import './SceneView.css'
@@ -104,6 +104,7 @@ export function SceneView({ active }: { active: boolean }) {
         if (mod && k === 'z' && !e.shiftKey) { if (st.undo.length) { st.undoLast(); done = true } }
         else if (mod && ((k === 'z' && e.shiftKey) || k === 'y')) { if (st.redo.length) { st.redoLast(); done = true } }
         else if (!mod && e.key === 'Escape' && st.selected.size) { st.clear(); done = true }
+        else if (mod && !e.shiftKey && k === 'd' && st.selected.size && isVideoProject(useSceneStore.getState().lib)) { void duplicateSelectedFirings(); done = true }
         else if (!mod && (e.key === 'Delete' || e.key === 'Backspace') && st.selected.size && isVideoProject(useSceneStore.getState().lib)) { void removeSelectedFirings(); done = true }
         else if (!mod && !e.shiftKey && k === 'a' && isVideoProject(useSceneStore.getState().lib) && useSceneStore.getState().table) { void addFiringNow(runtime.video.currentTime); done = true }
         // ↑↓ on the focused timeline with firings selected: their strength ±1 dB (Shift ±3 dB) instead of the moment.

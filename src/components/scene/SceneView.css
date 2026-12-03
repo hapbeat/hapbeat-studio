@@ -298,3 +298,5 @@
 .scene-new-video-value { overflow-wrap: anywhere; }
 .scene-new-video-folder { min-height: 1.4em; overflow-wrap: anywhere; }
 .scene-new-video-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.scene-event-name input { margin-left: 6px; min-width: 8em; }
+.scene-event-more > summary { cursor: pointer; padding: 4px 0; opacity: 0.85; }

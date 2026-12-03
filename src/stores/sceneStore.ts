@@ -20,7 +20,7 @@ import { chooseClip, defaultAt, parseEventKey } from '@/utils/cueEvents'
 import { positionsForCue } from '@/utils/sceneCueTable'
 import { fetchSampleWav, sampleClipGain, sampleClipName, type SampleMeta } from '@/utils/sceneSamples'
 import { createVideoProject, readVideoInfo } from '@/utils/sceneNewVideo'
-import { addFiring, cueNameFrom, freeCueName, removeFirings, retargetFirings, TAP_CUE, tapWav, viewerDataWithEvents, type Authored } from '@/utils/sceneAuthoring'
+import { addFiring, cueNameFrom, DUPLICATE_DT, duplicateFirings, freeCueName, removeFirings, retargetFirings, TAP_CUE, tapWav, viewerDataWithEvents, type Authored, type AuthorStep } from '@/utils/sceneAuthoring'
 
 /**
  * Scene tab (haptic authoring) state: the opened game project folder, its
@@ -208,15 +208,21 @@ interface SceneState {
    * (frame-snapped) written into viewer-data.json; without `name`, of the picked event, else of the placeholder 「トン」
    * (made with its click clip when the table has none). The new firing's recorded index; null when not made.
    */
-  addFiringAt: (t: number, name?: string) => Promise<number | null>
+  addFiringAt: (t: number, name?: string) => Promise<{ index: number; step: AuthorStep } | null>
+  /** A video project: a copy of each of the firings `indices` DUPLICATE_DT later (its shown gain); the copies' indices. */
+  duplicateFiringsAt: (indices: readonly number[]) => Promise<{ indices: number[]; step: AuthorStep } | null>
+  /** A video project: the firings and their overrides as `a` (undo / redo of the steps above). */
+  restoreAuthored: (a: Authored) => Promise<boolean>
   /** A new video project (DEC-119, B1) for `video` in a new folder in `parent`, then opened; whether it opened. */
   createFromVideo: (video: File, parent: FileSystemDirectoryHandle) => Promise<boolean>
   /** A video project: a new one-shot event shown as `label` (its name made from it), felt as a click until a haptic is chosen; its name. */
   addEvent: (label: string) => Promise<string | null>
+  /** A video project: event `cue` taken out of the cue table with its firings (and their overrides); whether it was. */
+  deleteEvent: (cue: string) => Promise<boolean>
   /** A video project: the recorded firings `indices` taken out of viewer-data.json, their overrides with them. */
-  removeFiringsAt: (indices: readonly number[]) => Promise<void>
+  removeFiringsAt: (indices: readonly number[]) => Promise<AuthorStep | null>
   /** A video project: the recorded firings `indices` made firings of `name` (an event of the table), their overrides with them. */
-  retargetFiringsAt: (indices: readonly number[], name: string) => Promise<void>
+  retargetFiringsAt: (indices: readonly number[], name: string) => Promise<AuthorStep | null>
   note: (notice: SceneNotice) => void
   addLog: (text: string) => void
 }
@@ -601,7 +607,11 @@ export const useSceneStore = create<SceneState>((set, get) => {
     const text = viewerDataWithEvents(await (await readProjectFile(root, DATA_PATH)).text(), next.events)
     await writeProjectFile(root, DATA_PATH, text)
     if (get().root !== root) return false
-    set({ recorded: parseViewerData(text, lib) })
+    // The same recording with other firings: its levels stay the same arrays (the undo history, the selection's
+    // session and the runtime's video go on; a new levels array means another recording).
+    const parsed = parseViewerData(text, lib), levels = recorded.full.levels
+    set({ recorded: parsed.full.levels.length !== levels.length ? parsed
+      : { ...parsed, clips: parsed.clips.map(c => ({ ...c, levels })), full: { ...parsed.full, levels } } })
     if (serializeViewerEdits(next.edits) !== serializeViewerEdits(edits)) changeEdits(next.edits)
     else takeEdits(edits)
     return true
@@ -1120,6 +1130,17 @@ export const useSceneStore = create<SceneState>((set, get) => {
       await newEvent(name, label.trim())
       return name
     }),
+    deleteEvent: cue => serial(async () => {
+      const { lib, table, recorded } = get(), a = authored()
+      if (!lib || !table?.cues[cue] || !recorded || !a || !isVideoProject(lib)) return false
+      const of = a.events.flatMap((ev, i) => ev.name.split(':')[0] === cue ? [i] : [])
+      get().versionBeforeEdit()
+      if (of.length && !await writeAuthored(removeFirings(a, recorded.fps, of))) return false
+      get().edit(tb => { if (!tb.cues[cue]) return null; const cues = { ...tb.cues }; delete cues[cue]; return { ...tb, cues } })
+      if (get().sel?.name.split(':')[0] === cue) set({ sel: null })
+      addLog(`event ${cue} removed with its ${of.length} firing(s)`)
+      return true
+    }),
     addFiringAt: (t, name) => serial(async () => {
       const { lib, table, recorded, sel } = get()
       if (!lib || !table || !recorded || !isVideoProject(lib)) return null
@@ -1130,17 +1151,38 @@ export const useSceneStore = create<SceneState>((set, get) => {
       if (!await writeAuthored(next)) return null
       set({ sel: { name: cue, t: next.events[next.index].t } })
       addLog(`${DATA_PATH}: firing ${cue} at ${next.events[next.index].t.toFixed(3)} s added`)
-      return next.index
+      return { index: next.index, step: { before: a, after: next } }
+    }),
+    duplicateFiringsAt: indices => serial(async () => {
+      const { recorded, edited } = get(), a = authored()
+      if (!recorded || !edited || !a || !indices.length) return null
+      const fps = recorded.fps, end = recorded.full.levels.length / fps
+      const picks = indices.flatMap(i => { const ev = edited.full.events[i]; return ev ? [{ t: Math.round((ev.t + DUPLICATE_DT) * fps) / fps, name: ev.name, gain: ev.gain ?? 1 }] : [] })
+      const next = duplicateFirings(a, end, picks)
+      if (!await writeAuthored(next)) return null
+      addLog(`${DATA_PATH}: ${picks.length} firing(s) duplicated`)
+      return { indices: next.indices, step: { before: a, after: next } }
     }),
     removeFiringsAt: indices => serial(async () => {
       const { recorded } = get(), a = authored()
-      if (!recorded || !a || !indices.length) return
-      if (await writeAuthored(removeFirings(a, recorded.fps, indices))) addLog(`${DATA_PATH}: ${indices.length} firing(s) removed`)
+      if (!recorded || !a || !indices.length) return null
+      const next = removeFirings(a, recorded.fps, indices)
+      if (!await writeAuthored(next)) return null
+      addLog(`${DATA_PATH}: ${indices.length} firing(s) removed`)
+      return { before: a, after: next }
     }),
     retargetFiringsAt: (indices, name) => serial(async () => {
       const { recorded, table } = get(), a = authored()
-      if (!recorded || !a || !table?.cues[name.split(':')[0]] || !indices.length) return
-      if (await writeAuthored(retargetFirings(a, recorded.fps, indices, name))) { set({ sel: { name, t: null } }); addLog(`${DATA_PATH}: ${indices.length} firing(s) → ${name}`) }
+      if (!recorded || !a || !table?.cues[name.split(':')[0]] || !indices.length) return null
+      const next = retargetFirings(a, recorded.fps, indices, name)
+      if (!await writeAuthored(next)) return null
+      set({ sel: { name, t: null } }); addLog(`${DATA_PATH}: ${indices.length} firing(s) → ${name}`)
+      return { before: a, after: next }
+    }),
+    restoreAuthored: a => serial(async () => {
+      const ok = await writeAuthored(a)
+      if (ok) addLog(`${DATA_PATH}: firings put back (undo / redo)`)
+      return ok
     }),
     reloadKit: () => loadKit(),
     alignToKit: () => {
