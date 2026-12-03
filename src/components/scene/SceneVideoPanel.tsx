@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 import { useSceneStore } from '@/stores/sceneStore'
 import { useScene } from './sceneContext'
 import { useSceneProjectActions } from './useSceneProjectActions'
-import { useSceneNewVideo } from './SceneNewVideo'
+import { isVideoFile, useSceneNewVideo } from './SceneNewVideo'
 import { VideoOverlay } from './VideoOverlay'
 import { SceneOutputChip } from './SceneOutputToggles'
 import type { FiredShot } from './sceneRuntime'
@@ -118,13 +118,17 @@ export function SceneVideoPanel() {
     {hasItems && presenting && <ScenePresentBar playing={playing} onToggle={toggle} onHover={hoverBar} onExit={() => void stage.current?.ownerDocument.exitFullscreen().catch(() => {})} />}
     {hasItems && !presenting && <VideoOverlay video={runtime.video} mark={mark} marks={marks} range={range} playing={playing} info={t('scene.keys') + (hasChapters ? t('scene.keys.chapters') : '')}
       onToggle={() => { runtime.audio(); runtime.togglePlay() }} onSeek={time => runtime.seek(time)} />}
-    {!hasItems && <div className="scene-empty" onClick={e => e.stopPropagation()}>
+    {!hasItems && <div className="scene-empty" onClick={e => e.stopPropagation()}
+      onDragOver={e => { if ([...e.dataTransfer.items].some(i => i.kind === 'file')) e.preventDefault() }}
+      onDrop={e => { const f = [...e.dataTransfer.files].find(isVideoFile); if (!f) return; e.preventDefault(); useSceneNewVideo.getState().show(true, f) }}>
       <div className="scene-empty-message">{empty ? t(empty.id, empty.params) : t('scene.empty.intro')}</div>
       <div className="scene-empty-actions">
-        <button type="button" className="toolbar-btn primary" disabled={busy} onClick={() => void open()}>{t('scene.open')}</button>
+        <button type="button" className="toolbar-btn primary" disabled={busy} title={t('scene.start.sampleHint')} onClick={() => void open()}>{t('scene.start.sample')}</button>
+        <button type="button" className="toolbar-btn primary" disabled={busy || !('showDirectoryPicker' in window)} onClick={() => useSceneNewVideo.getState().show(true)}>{t('scene.newVideo.menu')}</button>
+        <button type="button" className="toolbar-btn" disabled={busy} onClick={() => void open()}>{t('scene.start.folder')}</button>
         {rememberedName && <button type="button" className="toolbar-btn" disabled={busy} onClick={() => void reopen()}>{t('scene.reopenNamed', { name: rememberedName })}</button>}
-        <button type="button" className="toolbar-btn" disabled={busy || !('showDirectoryPicker' in window)} onClick={() => useSceneNewVideo.getState().show(true)}>{t('scene.newVideo.menu')}</button>
       </div>
+      <div className="scene-dim">{t('scene.start.drop')}</div>
     </div>}
   </div>
 }

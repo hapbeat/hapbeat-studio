@@ -115,8 +115,8 @@ export function SceneFiringPanel() {
     <div className="scene-firing-title" title={title}>{title}</div>
     <div className="scene-firing-grid">
       <div className="scene-firing-row" title={lockGain ? t('scene.card.gainLocked') : undefined}>
-        <span className="scene-firing-label" title={t(one ? 'scene.card.gainHint' : 'scene.card.gainHintMany')}>{t('scene.card.gain')}</span>
-        <NumberField value={Number(live.toFixed(3))} min={0} max={10} step={0.01} disabled={lockGain} label={t('scene.card.gain')} onCommit={v => st().setSelected(Math.max(0, v))} />
+        <span className="scene-firing-label" title={t(one ? 'scene.card.gainHint' : 'scene.card.gainHintMany')}>{t('scene.card.strength')}</span>
+        <NumberField value={Number(live.toFixed(3))} min={0} max={10} step={0.01} disabled={lockGain} label={t('scene.card.strength')} onCommit={v => st().setSelected(Math.max(0, v))} />
         <input type="range" min={0} max={SLIDER_MAX} step={0.01} value={Math.min(SLIDER_MAX, slider ?? live)} disabled={lockGain} aria-label={t('scene.card.slider')} title={t(one ? 'scene.card.sliderHint' : 'scene.card.sliderHintMany')}
           onChange={e => { const v = Number(e.target.value); sliderValue.current = v; setSlider(v); if (base > 0) st().setDragRatio(v / base) }}
           onPointerUp={e => { commitSlider(); e.currentTarget.blur() }} onKeyUp={commitSlider} onBlur={commitSlider} />
@@ -125,11 +125,11 @@ export function SceneFiringPanel() {
       </div>
       <div className="scene-firing-row" title={lockTime ? t('scene.card.timeLocked') : undefined}>
         {one ? <>
-          <span className="scene-firing-label" title={t('scene.card.timeHint')}>{t('scene.card.time')}</span>
-          <NumberField value={Number(one.t.toFixed(3))} min={0} max={end} step={1 / fps} disabled={lockTime} label={t('scene.card.time')} onCommit={v => st().moveSelected(v - one.t)} />
+          <span className="scene-firing-label" title={t('scene.card.timeHint')}>{t('scene.card.timing')}</span>
+          <NumberField value={Number(one.t.toFixed(3))} min={0} max={end} step={1 / fps} disabled={lockTime} label={t('scene.card.timing')} onCommit={v => st().moveSelected(v - one.t)} />
         </> : <>
-          <span className="scene-firing-label" title={t('scene.card.shiftHint')}>{t('scene.card.shift')}</span>
-          <NumberField key={shiftKey} value={0} min={-end} max={end} step={1 / fps} disabled={lockTime} label={t('scene.card.shift')} onCommit={v => { if (v) st().moveSelected(v); setShiftKey(k => k + 1) }} />
+          <span className="scene-firing-label" title={t('scene.card.shiftHint')}>{t('scene.card.timingShift')}</span>
+          <NumberField key={shiftKey} value={0} min={-end} max={end} step={1 / fps} disabled={lockTime} label={t('scene.card.timingShift')} onCommit={v => { if (v) st().moveSelected(v); setShiftKey(k => k + 1) }} />
         </>}
       </div>
       {table && <FiringEvent picked={picked} table={table} />}

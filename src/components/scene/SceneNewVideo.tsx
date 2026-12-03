@@ -8,7 +8,13 @@ import { useScene } from './sceneContext'
 import '@/components/display/LedConfigModal.css'
 
 /** Whether 「動画から新規作成」 is open (the project menu and the empty video panel open it). */
-export const useSceneNewVideo = create<{ open: boolean; show: (open: boolean) => void }>(set => ({ open: false, show: open => set({ open }) }))
+export const useSceneNewVideo = create<{ open: boolean; video: File | null; show: (open: boolean, video?: File | null) => void; setVideo: (video: File | null) => void }>(set => ({
+  open: false, video: null,
+  show: (open, video = null) => set({ open, video }),
+  setVideo: video => set({ video }),
+}))
+/** A dropped file that is a video (by type or extension). */
+export const isVideoFile = (f: File) => f.type.startsWith('video/') || /\.(mp4|m4v|mov|webm)$/i.test(f.name)
 
 /**
  * 「動画から新規作成」 (DEC-119, B1): a video file and the folder to make the project in, each picked by its own click (a
@@ -19,12 +25,12 @@ export function SceneNewVideoDialog() {
   const { confirmDiscard } = useScene()
   const open = useSceneNewVideo(s => s.open)
   const busy = useSceneStore(s => s.busy)
-  const [video, setVideo] = useState<File | null>(null)
+  const video = useSceneNewVideo(s => s.video), setVideo = useSceneNewVideo.getState().setVideo
   const [parent, setParent] = useState<FileSystemDirectoryHandle | null>(null)
   const [error, setError] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
   if (!open) return null
-  const close = () => { useSceneNewVideo.getState().show(false); setVideo(null); setParent(null); setError(null) }
+  const close = () => { useSceneNewVideo.getState().show(false); setParent(null); setError(null) }
   const pickPlace = async () => {
     try { setParent(await window.showDirectoryPicker({ id: 'hapbeat-scene-new', mode: 'readwrite' })); setError(null) }
     catch (e) { if (!(e instanceof DOMException && e.name === 'AbortError')) setError(e instanceof Error ? e.message : String(e)) }
