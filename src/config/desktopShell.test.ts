@@ -10,8 +10,8 @@ describe('desktop layout', () => {
     expect(isSimpleUi(false, false)).toBe(false)
   })
 
-  it('keeps Kit, UI and Manage in their order', () => {
-    expect(visibleTabs(TABS, true)).toEqual(['kit', 'display', 'devices'])
+  it('keeps the Scene, Kit, UI and Manage in their order', () => {
+    expect(visibleTabs(TABS, true)).toEqual(['scene', 'kit', 'display', 'devices'])
     expect(visibleTabs(TABS, false)).toEqual([...TABS])
   })
 })
