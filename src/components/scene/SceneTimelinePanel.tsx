@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { usePageVisible } from '@/hooks/usePageVisible'
 import { perfTrack } from '@/utils/perfRegistry'
 import { useI18n } from '@/i18n/I18nProvider'
+import { addFiringNow } from './sceneAuthorActions'
 import { useSceneStore } from '@/stores/sceneStore'
 import { useSceneSettings } from '@/stores/sceneSettings'
 import { drawnEvents, familyColor, frameAt, isTick, isVideoProject, type SceneItem, type VisibleEvent } from '@/utils/sceneData'
@@ -513,6 +514,13 @@ export function SceneTimelinePanel() {
     if (!s.table || !s.data || !s.edited) return []
     return selectableFirings(s.table, s.data.full.events, s.edited.full.events, s.lib?.ticks ?? [], a, b, null)
   }
+  /** A video project (DEC-119): a double click off the bars adds a firing at that time (of the picked event, else 「トン」). */
+  const onDoubleClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    if (isGameProject() || !useSceneStore.getState().items.length || event.button !== 0) return
+    const { x, hit } = hitAt(event)
+    if (hit) return
+    void addFiringNow(view.current.start + x / view.current.zoom)
+  }
   const onMouseDown = (event: React.MouseEvent<HTMLCanvasElement>) => {
     if (!useSceneStore.getState().items.length || event.button !== 0) return
     // A value typed in the 「発生」 panel and not committed yet goes to the firings selected when it was typed, before
@@ -588,10 +596,11 @@ export function SceneTimelinePanel() {
       <span className="scene-info-repeat" ref={repeat} title={t('scene.repeat.hint')} />
       <span className="scene-info-state" ref={state} />
       <SceneLaneChips />
+      {!game && <button type="button" className="scene-icon-btn scene-add-firing" title={t('scene.author.addHint')} onClick={e => { e.currentTarget.blur(); void addFiringNow(runtime.video.currentTime) }}>{t('scene.author.add')}</button>}
       <SceneLockToggles />
       <SceneOutputToggles />
     </div>
-    <canvas className="scene-timeline-canvas" ref={canvas} tabIndex={0} title={t(game ? 'scene.timeline.hintGame' : 'scene.timeline.hint')} onMouseDown={onMouseDown} onMouseMove={onMouseMove} />
+    <canvas className="scene-timeline-canvas" ref={canvas} tabIndex={0} title={t(game ? 'scene.timeline.hintGame' : 'scene.timeline.hint')} onMouseDown={onMouseDown} onMouseMove={onMouseMove} onDoubleClick={onDoubleClick} />
     <div className="scene-help">{t('scene.keys')}{hasChapters ? t('scene.keys.chapters') : ''}</div>
   </div>
 }

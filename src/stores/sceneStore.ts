@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { documentMessage, type MessageId, type MessageParams } from '@/i18n/messages'
 import { appFolderStamp, appProjectFileUrl, isAppProject } from '@/utils/appProject'
 import { loadDirectoryHandle, saveDirectoryHandle } from '@/utils/localDirectory'
-import { buildItems, isVideoProject, VIEWER_DIR, type SceneData, type SceneItem, type SceneLib } from '@/utils/sceneData'
+import { buildItems, isVideoProject, parseViewerData, VIEWER_DIR, type SceneData, type SceneItem, type SceneLib } from '@/utils/sceneData'
 import { alignClipGains, CLIP_GAIN_RENAME_SCRIPT, kitCopyDiffers, loopCuesOf, parseCueTable, SceneFormatError, serializeCueTable, StaleClipGainKeyError, validateCueTable, type CueTable } from '@/utils/sceneCueTable'
 import { createSceneTable, isNotFound, listWavs, openSceneProject, readProjectFile, readSceneTable, writeProjectFile, writeSceneSave, type PendingWavs } from '@/utils/sceneProject'
 import { CueTableSync } from '@/utils/cueTableSync'
@@ -19,6 +19,7 @@ import { onKitManifestWritten } from '@/utils/kitManifestWrites'
 import { chooseClip, defaultAt, parseEventKey } from '@/utils/cueEvents'
 import { positionsForCue } from '@/utils/sceneCueTable'
 import { fetchSampleWav, sampleClipGain, sampleClipName, type SampleMeta } from '@/utils/sceneSamples'
+import { addFiring, removeFirings, retargetFirings, TAP_CUE, tapWav, viewerDataWithEvents, type Authored } from '@/utils/sceneAuthoring'
 
 /**
  * Scene tab (haptic authoring) state: the opened game project folder, its
@@ -201,6 +202,16 @@ interface SceneState {
    * copied again when the table has that clip) with the library's clip_gain, then chosen. Saved like any edit.
    */
   chooseSample: (key: string, route: number, sample: SampleMeta) => Promise<void>
+  /**
+   * A video project (contracts scene-recording section 3.7, DEC-119): a firing of `name` at replay time `t`
+   * (frame-snapped) written into viewer-data.json; without `name`, of the picked event, else of the placeholder 「トン」
+   * (made with its click clip when the table has none). The new firing's recorded index; null when not made.
+   */
+  addFiringAt: (t: number, name?: string) => Promise<number | null>
+  /** A video project: the recorded firings `indices` taken out of viewer-data.json, their overrides with them. */
+  removeFiringsAt: (indices: readonly number[]) => Promise<void>
+  /** A video project: the recorded firings `indices` made firings of `name` (an event of the table), their overrides with them. */
+  retargetFiringsAt: (indices: readonly number[], name: string) => Promise<void>
   note: (notice: SceneNotice) => void
   addLog: (text: string) => void
 }
@@ -406,7 +417,7 @@ export const useSceneStore = create<SceneState>((set, get) => {
         const result = await sync.save(table, pending, async (next, external) => {
           // Outside changes may name WAVs written meanwhile and cues added there: check against the folder now.
           const [clipFiles, soundFiles] = external ? await Promise.all([listWavs(root, lib.paths.clips), listWavs(root, lib.paths.sounds)]) : [get().clipFiles, get().soundFiles]
-          return validateCueTable(next, { lib, kit: loaded.kit, cueNames: external ? Object.keys(next.cues) : loaded.cueNames,
+          return validateCueTable(next, { lib, kit: loaded.kit, cueNames: external || isVideoProject(lib) ? Object.keys(next.cues) : loaded.cueNames,
             clipFiles: new Set([...clipFiles, ...Object.keys(pending.clips)]), soundFiles: new Set([...soundFiles, ...Object.keys(pending.sounds)]) })
         })
         if (!result.ok) {
@@ -572,7 +583,40 @@ export const useSceneStore = create<SceneState>((set, get) => {
     scheduleEditsSave()
   }
 
-  /** Reads the file again when it changed outside Studio and nothing is unsaved (every 2 s and on focus). */
+  // ── A video project's firings made by hand (DEC-119): viewer-data.json events and the overrides on them together ──
+  const DATA_PATH = `${VIEWER_DIR}/viewer-data.json`
+  let authoring: Promise<unknown> = Promise.resolve()
+  /** Runs `work` after the writes before it (one at a time, in order). */
+  const serial = <T>(work: () => Promise<T>): Promise<T> => { const run = authoring.then(work, work); authoring = run.catch(() => {}); return run }
+  /** Writes `next` (the recording's firings and the overrides) and shows it; the before-edit version first. */
+  const writeAuthored = async (next: Authored) => {
+    const { root, lib, recorded, edits } = get()
+    if (!root || !lib || !recorded || !isVideoProject(lib)) return false
+    get().versionBeforeEdit()
+    const text = viewerDataWithEvents(await (await readProjectFile(root, DATA_PATH)).text(), next.events)
+    await writeProjectFile(root, DATA_PATH, text)
+    if (get().root !== root) return false
+    set({ recorded: parseViewerData(text, lib) })
+    if (serializeViewerEdits(next.edits) !== serializeViewerEdits(edits)) changeEdits(next.edits)
+    else takeEdits(edits)
+    return true
+  }
+  const authored = (): Authored | null => { const r = get().recorded; return r ? { events: r.full.events, edits: get().edits } : null }
+  /** The placeholder event 「トン」 with its click clip (made once; the table's own `tap` is used as it is). */
+  const ensureTap = async () => {
+    const { lib, table } = get()
+    if (!lib || !table || table.cues[TAP_CUE]) return
+    if (!table.clips[TAP_CUE] && !get().pending.clips[TAP_CUE]) {
+      const wav = tapWav(), pcm = mono(await decode(wav.slice(0), RATE))
+      set(s => ({ pending: { ...s.pending, clips: { ...s.pending.clips, [TAP_CUE]: wav } }, pcm: { ...s.pcm, [TAP_CUE]: pcm } }))
+    }
+    get().edit(tb => tb.cues[TAP_CUE] ? null : {
+      ...tb,
+      clips: tb.clips[TAP_CUE] ? tb.clips : { ...tb.clips, [TAP_CUE]: { clip_gain: 1, loop: false, description: 'Placeholder click made in Studio' } },
+      cues: { ...tb.cues, [TAP_CUE]: { label: documentMessage('scene.author.tapLabel'), haptics: [{ clip: TAP_CUE, at: 'pos_neck', gain: 1 }], review: { haptics: 'tentative' } } },
+    })
+    addLog(`event ${TAP_CUE} (placeholder) and ${lib.paths.clips}/${TAP_CUE}.wav made`)
+  }
   const checkOutside = async () => {
     const { root, lib, dirty, busy } = get()
     if (!root || !lib || dirty || busy || saving || !sync.known || !pageVisible()) return
@@ -988,7 +1032,7 @@ export const useSceneStore = create<SceneState>((set, get) => {
       // Pending edits first (autosave); a table that cannot be saved stops the decision.
       await get().save()
       if (get().dirty) return { ok: false, notice: get().saveError ?? { id: 'events.decide.dirty', error: true } }
-      const problems = validateCueTable(next, { lib, kit: loaded.kit, cueNames: loaded.cueNames,
+      const problems = validateCueTable(next, { lib, kit: loaded.kit, cueNames: isVideoProject(lib) ? Object.keys(next.cues) : loaded.cueNames,
         clipFiles: new Set([...clipFiles, ...Object.keys(wavs.clips)]), soundFiles: new Set([...soundFiles, ...Object.keys(wavs.sounds)]) })
       if (problems.length) { for (const p of problems) addLog(p); return { ok: false, notice: { id: 'scene.save.invalid', params: { problems: problems.join(' / ') }, error: true }, problems } }
       // Saved like an edit: onto the file's newer version when the agent changed it meanwhile.
@@ -1045,6 +1089,28 @@ export const useSceneStore = create<SceneState>((set, get) => {
       get().edit(tb => { const next = chooseClip(tb, ref, route, name, { at: videoRouteAt(lib, tb, ref.cue), clipGain: sampleClipGain(sample) }); return next === tb ? null : next })
       addLog(`${key}: ${sample.filename} → ${lib.paths.clips}/${name}.wav`)
     },
+    addFiringAt: (t, name) => serial(async () => {
+      const { lib, table, recorded, sel } = get()
+      if (!lib || !table || !recorded || !isVideoProject(lib)) return null
+      let cue = name ?? (sel && table.cues[sel.name.split(':')[0]] && !table.cues[sel.name.split(':')[0]].loop ? sel.name : null)
+      if (!cue) { await ensureTap(); cue = TAP_CUE }
+      const a = authored()!, fps = recorded.fps, end = recorded.full.levels.length / fps
+      const next = addFiring(a, end, Math.round(t * fps) / fps, cue)
+      if (!await writeAuthored(next)) return null
+      set({ sel: { name: cue, t: next.events[next.index].t } })
+      addLog(`${DATA_PATH}: firing ${cue} at ${next.events[next.index].t.toFixed(3)} s added`)
+      return next.index
+    }),
+    removeFiringsAt: indices => serial(async () => {
+      const { recorded } = get(), a = authored()
+      if (!recorded || !a || !indices.length) return
+      if (await writeAuthored(removeFirings(a, recorded.fps, indices))) addLog(`${DATA_PATH}: ${indices.length} firing(s) removed`)
+    }),
+    retargetFiringsAt: (indices, name) => serial(async () => {
+      const { recorded, table } = get(), a = authored()
+      if (!recorded || !a || !table?.cues[name.split(':')[0]] || !indices.length) return
+      if (await writeAuthored(retargetFirings(a, recorded.fps, indices, name))) { set({ sel: { name, t: null } }); addLog(`${DATA_PATH}: ${indices.length} firing(s) → ${name}`) }
+    }),
     reloadKit: () => loadKit(),
     alignToKit: () => {
       const kit = get().projectKit?.clipGains ?? null, table = get().table

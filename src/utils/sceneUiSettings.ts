@@ -26,7 +26,7 @@ export interface SceneUiSettings {
   lockGain: boolean
 }
 
-export const DEFAULT_SCENE_UI: SceneUiSettings = { pcSound: true, loop: true, sendHaptics: true, leadSec: 1, dockLayout: null, lanes: { sound: true, haptics: true }, lockTime: true, lockGain: false }
+export const DEFAULT_SCENE_UI: SceneUiSettings = { pcSound: true, loop: true, sendHaptics: true, leadSec: 1, dockLayout: null, lanes: { sound: true, haptics: true }, lockTime: false, lockGain: false }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)
 const isDockLayout = (value: unknown): value is Record<string, unknown> => isRecord(value) && isRecord(value.grid) && isRecord(value.panels)

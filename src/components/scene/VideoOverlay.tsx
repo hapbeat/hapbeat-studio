@@ -76,7 +76,7 @@ export function VideoOverlay({ video, mark, marks, range, playing, onToggle, onS
   const label = t(playing ? 'scene.overlay.pause' : 'scene.overlay.play')
   return <>{target && <span className="target-cue-badge video-overlay-target" title={t('editor.scene.targetHint')}>{t('editor.scene.rating', { name: target })}</span>}
   <div className="video-overlay-sounding" ref={sounding} aria-hidden="true">
-    {(marks ?? []).filter(x => x.material && x.durSec).map(x => <span key={`${x.t}:${x.name}`} className={`video-overlay-material ${x.target === false ? 'other' : ''}`} data-from={x.t} data-to={x.t + x.durSec!} hidden>{x.name}: {x.material}</span>)}
+    {(marks ?? []).filter(x => x.material && x.durSec).map((x, k) => <span key={`${x.t}:${x.name}:${k}`} className={`video-overlay-material ${x.target === false ? 'other' : ''}`} data-from={x.t} data-to={x.t + x.durSec!} hidden>{x.name}: {x.material}</span>)}
   </div>
   <div className="video-overlay" onClick={e => e.stopPropagation()}>
     <button type="button" className="video-overlay-btn" aria-label={label} title={label} onClick={onToggle}>{playing ? '⏸' : '▶'}</button>
@@ -86,7 +86,7 @@ export function VideoOverlay({ video, mark, marks, range, playing, onToggle, onS
       onPointerUp={e => { dragging.current = false; if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId) }}
       onPointerCancel={() => { dragging.current = false }}>
       <div className="video-overlay-track"><div className="video-overlay-fill" ref={fill} /></div>
-      {to > from && ticks.filter(x => x.t >= from && x.t <= to).map(x => <div key={x.t} className={`video-overlay-mark ${x.target === false ? 'other' : ''}`} title={`${x.name ?? ''}${x.material ? `: ${x.material}` : ''} ${(mark === null ? x.t : x.t - mark).toFixed(2)} s`.trim()} style={{ left: `${(x.t - from) / (to - from) * 100}%` }} />)}
+      {to > from && ticks.filter(x => x.t >= from && x.t <= to).map((x, k) => <div key={`${x.t}:${k}`} className={`video-overlay-mark ${x.target === false ? 'other' : ''}`} title={`${x.name ?? ''}${x.material ? `: ${x.material}` : ''} ${(mark === null ? x.t : x.t - mark).toFixed(2)} s`.trim()} style={{ left: `${(x.t - from) / (to - from) * 100}%` }} />)}
     </div>
     <span className="video-overlay-time" ref={time} />
     <span className="video-overlay-info" title={info} aria-label={info}>ⓘ</span>

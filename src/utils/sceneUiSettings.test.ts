@@ -12,7 +12,7 @@ describe('scene UI settings', () => {
   })
 
   it('keeps the timeline lanes (at least one on) and the locks (time locked by default); an old file’s cardPos is ignored', () => {
-    expect(DEFAULT_SCENE_UI).toMatchObject({ lanes: { sound: true, haptics: true }, lockTime: true, lockGain: false })
+    expect(DEFAULT_SCENE_UI).toMatchObject({ lanes: { sound: true, haptics: true }, lockTime: false, lockGain: false })
     const s = sanitizeSceneUi({ lanes: { sound: false, haptics: true }, lockTime: false, lockGain: true, cardPos: { right: 12, top: 40 } })
     expect(s).toMatchObject({ lanes: { sound: false, haptics: true }, lockTime: false, lockGain: true })
     expect(s).not.toHaveProperty('cardPos')

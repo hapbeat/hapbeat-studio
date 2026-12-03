@@ -91,7 +91,10 @@ export interface CueEmit { during: string; intervalSec: number; jitterPct?: numb
 export interface CueEntry {
   /** A loop cue: started and stopped by the game, which keeps giving it an input level (cue-table section 5.6). */
   loop?: boolean
-  description?: string; sfx?: CueSfx | null; haptics?: CueRoute[]
+  description?: string
+  /** The display name (cue-table section 4; any characters, DEC-119): what a person called the event. */
+  label?: string
+  sfx?: CueSfx | null; haptics?: CueRoute[]
   /** Scene multiplier by distance (null / absent = none). */
   distanceFalloff?: DistanceFalloff | null
   variants?: Record<string, CueVariant>; variation?: CueVariation

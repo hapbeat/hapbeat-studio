@@ -14,6 +14,8 @@ import { changedFiring, changeFailed, ChangeEventForm } from './SceneMomentsPane
 import { rampedNames, targetKey, targetsOf, targetValue, targetValues, type GainTarget } from '@/utils/sceneGameEdits'
 import { eventKey } from '@/utils/cueEvents'
 import type { CueTable } from '@/utils/sceneCueTable'
+import { cueLabel } from '@/utils/sceneAuthoring'
+import { removeSelectedFirings, retargetSelectedFirings } from './sceneAuthorActions'
 
 /** The gain slider's top (a firing gain above it is still kept; the slider then sits at its end). */
 const SLIDER_MAX = 2
@@ -130,6 +132,7 @@ export function SceneFiringPanel() {
           <NumberField key={shiftKey} value={0} min={-end} max={end} step={1 / fps} disabled={lockTime} label={t('scene.card.shift')} onCommit={v => { if (v) st().moveSelected(v); setShiftKey(k => k + 1) }} />
         </>}
       </div>
+      {table && <FiringEvent picked={picked} table={table} />}
       <div className="scene-firing-row scene-firing-actions">
         <SceneLockToggles />
         <button type="button" className="scene-icon-btn" disabled={!picked.some(p => p.edited)}
@@ -227,4 +230,25 @@ function GameFiring({ picked, title, table }: { picked: { index: number; name: s
       </div>
     </div>
   </>
+}
+
+/**
+ * A video project (DEC-119): the selected firings' event, picked from the table's one-shot events to move them to
+ * another (「（複数）」 while they differ), and 「削除」.
+ */
+function FiringEvent({ picked, table }: { picked: readonly Picked[]; table: CueTable }) {
+  const { t } = useI18n()
+  const names = [...new Set(picked.map(p => p.name))], same = names.length === 1 ? names[0] : null
+  const options = Object.keys(table.cues).filter(n => !table.cues[n].loop)
+  if (same && !options.includes(same)) options.unshift(same)
+  const text = (n: string) => { const label = cueLabel(table, n); return label === n ? n : `${label}（${n}）` }
+  return <div className="scene-firing-row">
+    <span className="scene-firing-label" title={t('scene.author.eventHint')}>{t('scene.author.event')}</span>
+    <select className="scene-firing-event" value={same ?? ''} aria-label={t('scene.author.event')} title={t('scene.author.eventHint')}
+      onChange={e => { if (e.target.value) void retargetSelectedFirings(e.target.value) }}>
+      {same === null && <option value="">{t('scene.author.many')}</option>}
+      {options.map(n => <option key={n} value={n}>{text(n)}</option>)}
+    </select>
+    <button type="button" className="scene-icon-btn" title={t('scene.author.removeHint')} onClick={e => { e.currentTarget.blur(); void removeSelectedFirings() }}>{t('scene.author.remove')}</button>
+  </div>
 }
