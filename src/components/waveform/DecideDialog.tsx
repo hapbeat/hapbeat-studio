@@ -7,6 +7,7 @@ import { useAgentTrialStore } from '@/stores/agentTrialStore'
 import { useWaveformStore } from '@/stores/waveformStore'
 import { useEditorSettings } from '@/stores/editorSettings'
 import { CLIP_NAME, isLoopCue, positionsForCue, SOUND_NAME } from '@/utils/sceneCueTable'
+import { isVideoProject } from '@/utils/sceneData'
 import { allEventKeys, defaultAt, effectiveEvent, matchesName, needsRouteForm, overwriteUsers, parseEventKey, sameBytes, soundFirstNote, trialEvent } from '@/utils/cueEvents'
 import { useAtLabel } from '@/components/scene/SceneCuePanels'
 import { autoWavName, decideSourceBuffer, encodeMaterial, existingWav, ratedIntensity, runDecision } from './eventDecide'
@@ -81,6 +82,8 @@ function DecideForm({ request }: { request: DecideRequest }) {
   useEffect(() => { if (valid) setAt(defaultAt(lib!, table, ref.cue)) }, [event])
   /** The new material's clip_gain (its size before normalizing × the rated strength; DEC-086). */
   const [clipGain, setClipGain] = useState(1)
+  // A video project replaces the event's haptic by default (the former one stays as a candidate); adding stays possible.
+  const [replace, setReplace] = useState(true)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !busy) close() }
     window.addEventListener('keydown', onKey)
@@ -123,6 +126,8 @@ function DecideForm({ request }: { request: DecideRequest }) {
         </label>
       </div>}
       {!routeForm && target === 'haptic' && <p className="recipe-dialog-note">{t('events.decide.keepsRoute')}</p>}
+      {!routeForm && target === 'haptic' && isVideoProject(lib) && <label className="recipe-dialog-field recipe-dialog-check">
+        <input type="checkbox" checked={replace} onChange={e => setReplace(e.target.checked)} />{t('events.decide.replace')}</label>}
       <p className="recipe-dialog-note">{t(target === 'haptic' ? 'events.decide.writesHaptic' : 'events.decide.writesSound', { dir, table: lib.paths.cues })}</p>
       {dirty && <p className="events-warn">{t('events.decide.dirty')}</p>}
       {error && <p className="events-warn" role="alert">{error}</p>}
@@ -132,7 +137,7 @@ function DecideForm({ request }: { request: DecideRequest }) {
     if (!canSubmit || !wav) return
     setBusy(true); setError(null)
     try {
-      const r = await runDecision({ target, source, events: [event], name, at, wav, clipGain })
+      const r = await runDecision({ target, source, events: [event], name, at, wav, clipGain, mode: lib && isVideoProject(lib) && !replace ? 'add' : undefined })
       // Success is logged (activity log), not shown: the dialog just closes.
       if (r.ok) { close(); return }
       else setError(t(r.notice.id, r.notice.params))

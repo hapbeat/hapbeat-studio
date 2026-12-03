@@ -322,6 +322,16 @@ export class SceneRuntime {
     return this.helper.devices.filter(d => targets.some(tg => matchesAddress(tg, d.address))).length
   }
 
+  /**
+   * Streams a clip that is not in the project yet (a sample in 「触覚の選択」, mono 16 kHz) to the devices of `at` now,
+   * always as CLIP (the Kit does not have it). Returns how many devices it reaches.
+   */
+  testPcm(pcm: Float32Array, at: string, clipGain = 1): number {
+    const pb = useScenePlayback.getState(), targets = routeTargets(at, undefined, pb.allDevices)
+    this.mixer.voices.push({ pcm, targets, gain: sendGain(clipGain * pb.overallGain), start: performance.now() + LEAD_MS, pan: 0 })
+    return this.helper.devices.filter(d => targets.some(tg => matchesAddress(tg, d.address))).length
+  }
+
   private playSfx(sound: string, volume: number, delay: number, force: boolean, rate = 1) {
     const b = useSceneStore.getState().sfx[sound]
     if (!b || (!force && !useSceneSettings.getState().pcSound)) return

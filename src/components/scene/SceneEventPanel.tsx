@@ -18,6 +18,8 @@ import { HapticIcon, SoundIcon } from '@/components/common/KindIcon'
 import { CuePicker, NumberField, useAtLabel } from './SceneCuePanels'
 import { useScene } from './sceneContext'
 import { LevelMaps } from './SceneLevelMap'
+import { SceneClipChooser } from './SceneClipChooser'
+import { isVideoProject } from '@/utils/sceneData'
 import { JITTER_PCT_MAX, jitterDbToPct, jitterPctToDb, jitterRange } from '@/utils/sceneStrength'
 
 type Edit = (change: (tb: CueTable) => CueTable | null) => boolean
@@ -311,6 +313,13 @@ function Clips({ table, e, edit }: { table: CueTable; e: EffectiveEvent; edit: E
   const own = holdsField(table, e.ref, 'haptics')
   // Advanced (DEC-113): each route's fixed balance and pitch, shown on request (always for a route that has one).
   const [more, setMore] = useState(false)
+  // 「触覚の選択」 (a video project, A1・A2): the route whose chooser is open (past the last route: a new one).
+  const [choosing, setChoosing] = useState<number | null>(null)
+  const video = isVideoProject(useSceneStore(s => s.lib))
+  const key = eventKey(e.ref)
+  const chooser = (i: number) => video && own && choosing === i
+    ? <SceneClipChooser table={table} eventKey={key} cue={e.ref.cue} route={i} r={e.haptics[i]} onClose={() => setChoosing(null)} />
+    : video && own ? <button type="button" className="scene-choose-btn" onClick={ev => { ev.currentTarget.blur(); setChoosing(i) }}>{t('scene.chooser.open')}</button> : null
   if (!own) return <div className="scene-sec">
     <h3 className="scene-kind-head held-elsewhere"><HapticIcon decorative />{t('events.repeat.clips')}
       {e.ref.variant === null && <GroupSwitch table={table} cue={e.ref.cue} field="haptics" edit={edit} buttonClass="scene-icon-btn" />}<HeldBy e={e} /></h3>
@@ -320,9 +329,12 @@ function Clips({ table, e, edit }: { table: CueTable; e: EffectiveEvent; edit: E
       {e.ref.variant === null && <GroupSwitch table={table} cue={e.ref.cue} field="haptics" edit={edit} buttonClass="scene-icon-btn" />}</h3>
     <OverrideBar table={table} e={e} field="haptics" edit={edit} />
     {!e.haptics.length && <div className="scene-dim">{t('events.hapticNone')}</div>}
+    {!e.haptics.length && chooser(0)}
     {e.haptics.map((r, i) => {
       const clips = routeClips(r), alternates = routeAlternates(r)
       return <div key={i}>
+        {chooser(i)}
+        {clips.length > 1 && e.variation?.paired !== true && <div className="scene-dim scene-random-note">{t(e.variation?.pick === 'roundRobin' ? 'scene.chooser.manyInTurn' : 'scene.chooser.manyRandom', { count: clips.length })}</div>}
         <label className="scene-row" title={t('scene.event.gainHint')}><span className="scene-dim scene-grow">{atLabel(r.at)} · {t('scene.route.gain')}</span>
           {own ? <NumberField value={r.gain} min={0} max={2} step={0.05} label={t('scene.route.gain')} onCommit={x => edit(tb => updateOwnRoute(tb, e.ref, i, { gain: x }))} />
             : <span className="scene-dim">{r.gain}</span>}</label>

@@ -392,7 +392,14 @@ function edited(table: CueTable, ref: EventRef, change: (entry: CueEntry | CueVa
   return next
 }
 
-export interface HapticDecision { ref: EventRef; clip: string; /** at / gain for a new route (used only when the event has none). */ at: string; gain: number; /** A new clip entry's clip_gain (default 1). */ clipGain?: number }
+export interface HapticDecision {
+  ref: EventRef; clip: string; /** at / gain for a new route (used only when the event has none). */ at: string; gain: number; /** A new clip entry's clip_gain (default 1). */ clipGain?: number
+  /**
+   * 'replace' (a video project's default): `clip` becomes the only ★ of the first route and the former ★ go to the
+   * alternates (chooseClip). 'add' (default): it joins the alternates, or is starred when nothing is.
+   */
+  mode?: 'add' | 'replace'
+}
 
 // ── Starred (played) and alternates (DEC-089) ──
 
@@ -432,6 +439,7 @@ function adoptInto(starred: readonly string[], alternates: readonly string[], na
  * gets its own copy first. The review goes back to tentative only when what plays changed.
  */
 export function applyHapticDecision(table: CueTable, d: HapticDecision): CueTable {
+  if (d.mode === 'replace') return chooseClip(table, d.ref, 0, d.clip, { at: d.at, gain: d.gain, clipGain: d.clipGain })
   const next = edited(table, d.ref, (entry, effective) => {
     const routes = effective.haptics
     let plays = true
@@ -445,6 +453,30 @@ export function applyHapticDecision(table: CueTable, d: HapticDecision): CueTabl
     if (plays) entry.review = { ...(entry.review ?? {}), haptics: 'tentative' }
   })
   if (!next.clips[d.clip]) next.clips[d.clip] = { clip_gain: clampNumber(d.clipGain ?? 1, 0, 1), loop: isLoopCue(table, d.ref.cue), description: `Decided in Studio for ${eventKey(d.ref)}` }
+  return next
+}
+/**
+ * 「触覚の選択」 (a video project's swap, one step): `clip` becomes the only ★ of route `route` of what `ref` plays; the
+ * former ★ go to the front of the alternates (kept for a quick swap back, never removed). An event without a route
+ * gets one at `fresh.at` (gain `fresh.gain`, default 1). The clip entry is added like a decision (clip_gain
+ * `fresh.clipGain`, default 1; the cue's loop kind); an existing one keeps its values. A variant that inherited its
+ * haptics gets its own copy first (edited). The same table back (no change) when `clip` is already the only ★.
+ */
+export function chooseClip(table: CueTable, ref: EventRef, route: number, clip: string, fresh: { at: string; gain?: number; clipGain?: number }): CueTable {
+  const e = effectiveEvent(table, ref)
+  if (!e) throw new Error(`unknown event ${eventKey(ref)}`)
+  const r = e.haptics[route]
+  if (r && routeClips(r).length === 1 && routeClips(r)[0] === clip && table.clips[clip]) return table
+  const next = edited(table, ref, (entry, effective) => {
+    const routes = effective.haptics
+    if (routes[route]) {
+      const before = routeClips(routes[route])
+      routes[route] = routeWith(routes[route], [clip], [...before, ...routeAlternates(routes[route])].filter(x => x !== clip))
+    } else routes.push({ clip, at: fresh.at, gain: clampNumber(fresh.gain ?? 1, 0, 2) })
+    entry.haptics = routes
+    entry.review = { ...(entry.review ?? {}), haptics: 'tentative' }
+  })
+  if (!next.clips[clip]) next.clips[clip] = { clip_gain: clampNumber(fresh.clipGain ?? 1, 0, 1), loop: isLoopCue(table, ref.cue), description: `Chosen in Studio for ${eventKey(ref)}` }
   return next
 }
 /**

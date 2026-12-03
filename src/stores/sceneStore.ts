@@ -16,6 +16,9 @@ import { applyEdits, countViewerEdits, emptyEdits, matchEdits, parseViewerEdits,
 import { applyTableGains, archiveVersion, listVersions, readVersion, writeVersion, type SceneVersion, type VersionSnapshot } from '@/utils/sceneVersions'
 import { locateProjectKit, type ProjectKit } from '@/utils/sceneKit'
 import { onKitManifestWritten } from '@/utils/kitManifestWrites'
+import { chooseClip, defaultAt, parseEventKey } from '@/utils/cueEvents'
+import { positionsForCue } from '@/utils/sceneCueTable'
+import { fetchSampleWav, sampleClipGain, sampleClipName, type SampleMeta } from '@/utils/sceneSamples'
 
 /**
  * Scene tab (haptic authoring) state: the opened game project folder, its
@@ -188,6 +191,16 @@ interface SceneState {
    */
   replaceMaterial: (target: 'sound' | 'haptic', name: string, wav: ArrayBuffer) => Promise<{ archived: string }>
   revert: () => Promise<void>
+  /**
+   * 「触覚の選択」 (A1): `clip` (a clip of the project) becomes the only ★ of route `route` of event `key`; the former ★
+   * go to the alternates (cueEvents.chooseClip). An event without a route gets one at videoRouteAt. Saved like any edit.
+   */
+  chooseClip: (key: string, route: number, clip: string) => boolean
+  /**
+   * The same with a sample of Studio's library (A2): its WAV is copied into lib.paths.clips under sampleClipName (not
+   * copied again when the table has that clip) with the library's clip_gain, then chosen. Saved like any edit.
+   */
+  chooseSample: (key: string, route: number, sample: SampleMeta) => Promise<void>
   note: (notice: SceneNotice) => void
   addLog: (text: string) => void
 }
@@ -196,6 +209,8 @@ const message = (error: unknown) => error instanceof Error ? error.message : Str
 /** The clipGain.staleKey parameters of a file still carrying `intensity` (`file` names it better than the error can). */
 const staleParams = (error: StaleClipGainKeyError, file = error.file): MessageParams => ({ file, entries: error.entries.join(', '), script: CLIP_GAIN_RENAME_SCRIPT })
 const clipKey = (project: string) => `hapbeat-scene-clip:${project}`
+/** Where a new route of a video project's event goes: the neck (the Viewer and Scene send to every Hapbeat when none is there), else the lib's default. */
+export const videoRouteAt = (lib: SceneLib, table: CueTable, cue: string) => positionsForCue(lib, table, cue).includes('pos_neck') ? 'pos_neck' : defaultAt(lib, table, cue)
 
 async function decode(buf: ArrayBuffer, rate: number): Promise<AudioBuffer> { return new OfflineAudioContext(1, 1, rate).decodeAudioData(buf) }
 function mono(b: AudioBuffer): Float32Array {
@@ -373,6 +388,9 @@ export const useSceneStore = create<SceneState>((set, get) => {
     restoredNotice = restored.conflicts.length ? { id: 'scene.journal.restoredConflicts', params: { fields: restored.conflicts.join(', ') } } : { id: 'scene.journal.restored' }
     note(restoredNotice)
   }
+  /** After a save: nothing pending, and the WAVs it wrote are in the folder lists (a later save validates against them). */
+  const written = (pending: PendingWavs) => ({ pending: { clips: {}, sounds: {} },
+    clipFiles: [...new Set([...get().clipFiles, ...Object.keys(pending.clips)])], soundFiles: [...new Set([...get().soundFiles, ...Object.keys(pending.sounds)])] })
   const scheduleSave = () => { if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; void saveNow() }, 300) }
   /** Writes Studio's table (merged onto an outside change); a later edit made during the write is saved next. */
   const saveNow = async (): Promise<void> => {
@@ -406,8 +424,8 @@ export const useSceneStore = create<SceneState>((set, get) => {
           else await clearJournalIfSaved(get().table!)
           if (result.conflicts.length) note({ id: 'scene.autosave.conflicts', params: { fields: result.conflicts.join(', ') }, error: true })
           else addLog(`merged outside changes into ${lib.paths.cues}`)
-        } else if (now === table) { set({ dirty: false, pending: { clips: {}, sounds: {} }, saveError: null }); await clearJournalIfSaved(table) }
-        else { set({ pending: { clips: {}, sounds: {} }, saveError: null }); scheduleSave() }
+        } else if (now === table) { set({ dirty: false, ...written(pending), saveError: null }); await clearJournalIfSaved(table) }
+        else { set({ ...written(pending), saveError: null }); scheduleSave() }
         addLog(`autosave → ${lib.paths.cues}`)
       } catch (error) {
         const notice = { id: 'scene.save.failed' as const, params: { error: message(error) }, error: true }
@@ -1004,6 +1022,28 @@ export const useSceneStore = create<SceneState>((set, get) => {
         await loadTable()
         note({ id: 'scene.table.created', params: { file: lib.paths.cues } })
       })
+    },
+    chooseClip: (key, route, clip) => {
+      const { lib, table } = get()
+      if (!lib || !table) return false
+      const ref = parseEventKey(key)
+      get().versionBeforeEdit()
+      return get().edit(tb => { const next = chooseClip(tb, ref, route, clip, { at: videoRouteAt(lib, tb, ref.cue) }); return next === tb ? null : next })
+    },
+    chooseSample: async (key, route, sample) => {
+      const { lib, table } = get()
+      if (!lib || !table) return
+      const name = sampleClipName(sample)
+      if (!table.clips[name] && !get().pending.clips[name]) {
+        const wav = await fetchSampleWav(import.meta.env.BASE_URL, sample)
+        const pcm = mono(await decode(wav.slice(0), RATE))
+        if (get().lib !== lib) return
+        set(s => ({ pending: { ...s.pending, clips: { ...s.pending.clips, [name]: wav } }, pcm: { ...s.pcm, [name]: pcm } }))
+      }
+      const ref = parseEventKey(key)
+      get().versionBeforeEdit()
+      get().edit(tb => { const next = chooseClip(tb, ref, route, name, { at: videoRouteAt(lib, tb, ref.cue), clipGain: sampleClipGain(sample) }); return next === tb ? null : next })
+      addLog(`${key}: ${sample.filename} → ${lib.paths.clips}/${name}.wav`)
     },
     reloadKit: () => loadKit(),
     alignToKit: () => {

@@ -278,3 +278,15 @@
 .scene-versions-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scene-event-jitter label:has(.scene-jitter-range) { grid-template-columns: minmax(0, 1fr) auto auto; }
 .scene-jitter-range { display: inline-block; min-width: 92px; font-variant-numeric: tabular-nums; }
+/* 「触覚の選択」 (a video project, A1・A2): a wide button, then an inline list under it. */
+.scene-choose-btn { display: block; width: 100%; margin: 4px 0; padding: 6px 8px; font-size: 13px; font-weight: 600; color: var(--text-primary); background: var(--accent, #3b6fd8); border: 1px solid rgba(255,255,255,.15); border-radius: 4px; cursor: pointer; }
+.scene-chooser { margin: 4px 0 8px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.03); }
+.scene-chooser details { margin-top: 4px; }
+.scene-chooser summary { cursor: pointer; font-size: 12px; }
+.scene-chooser-list { margin: 2px 0 0; padding: 0; list-style: none; max-height: 240px; overflow-y: auto; }
+.scene-chooser-row { display: flex; align-items: center; gap: 4px; padding: 1px 0; }
+.scene-chooser-row.on .scene-chooser-pick { color: var(--haptic-strong); }
+.scene-chooser-pick { flex: 1; min-width: 0; text-align: left; padding: 2px 4px; font-size: 12px; color: var(--text-primary); background: transparent; border: 1px solid transparent; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene-chooser-pick:hover:not(:disabled) { border-color: rgba(255,255,255,.2); }
+.scene-chooser-mark { display: inline-block; width: 1.2em; }
+.scene-random-note { font-size: 12px; }
