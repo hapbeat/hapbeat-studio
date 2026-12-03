@@ -10,6 +10,7 @@ import { SCENE_PANELS, SCENE_PANEL_TITLES, toggleScenePanel } from './SceneDockL
 import { useScene } from './sceneContext'
 import '@/components/waveform/EditorScenePanel.css'
 import { useSceneProjectActions } from './useSceneProjectActions'
+import { SceneNewVideoDialog, useSceneNewVideo } from './SceneNewVideo'
 
 /** Scene header: project ▾ · save, the shared device pill, View and "…" menus. Everything else lives in panels. */
 export function SceneTopBar({ dockApi, notice }: { dockApi: DockviewApi | null; notice: { text: string; error: boolean } | null }) {
@@ -51,7 +52,9 @@ export function SceneTopBar({ dockApi, notice }: { dockApi: DockviewApi | null; 
     <EditorMenu label={`${t('scene.projectMenu')} ▾`} disabled={busy}>
       <EditorMenuItem disabled={!('showDirectoryPicker' in window)} onSelect={() => void open()}>{t('scene.open')}</EditorMenuItem>
       <EditorMenuItem disabled={!rememberedName} onSelect={() => void reopen()}>{rememberedName ? t('scene.reopenNamed', { name: rememberedName }) : t('scene.reopen')}</EditorMenuItem>
+      <EditorMenuItem disabled={!('showDirectoryPicker' in window)} onSelect={() => useSceneNewVideo.getState().show(true)}>{t('scene.newVideo.menu')}</EditorMenuItem>
     </EditorMenu>
+    <SceneNewVideoDialog />
     <div className="editor-folder-name" title={root ? t('scene.projectTitle', { title: lib?.title ?? '', folder: root.name }) : undefined}>
       <strong>{root ? `${lib?.title ?? root.name} · ${root.name}/` : t('scene.noProject')}</strong>
     </div>

@@ -290,3 +290,11 @@
 .scene-chooser-pick:hover:not(:disabled) { border-color: rgba(255,255,255,.2); }
 .scene-chooser-mark { display: inline-block; width: 1.2em; }
 .scene-random-note { font-size: 12px; }
+
+/* 「動画から新規作成」 (DEC-119) */
+.scene-new-video .modal-body { display: flex; flex-direction: column; gap: 10px; }
+.scene-new-video-row { display: grid; grid-template-columns: 6em 1fr auto; align-items: center; gap: 8px; }
+.scene-new-video-label { opacity: 0.8; }
+.scene-new-video-value { overflow-wrap: anywhere; }
+.scene-new-video-folder { min-height: 1.4em; overflow-wrap: anywhere; }
+.scene-new-video-actions { display: flex; justify-content: flex-end; gap: 8px; }

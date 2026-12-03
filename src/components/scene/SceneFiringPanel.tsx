@@ -238,17 +238,34 @@ function GameFiring({ picked, title, table }: { picked: { index: number; name: s
  */
 function FiringEvent({ picked, table }: { picked: readonly Picked[]; table: CueTable }) {
   const { t } = useI18n()
+  const [adding, setAdding] = useState<string | null>(null)
   const names = [...new Set(picked.map(p => p.name))], same = names.length === 1 ? names[0] : null
   const options = Object.keys(table.cues).filter(n => !table.cues[n].loop)
   if (same && !options.includes(same)) options.unshift(same)
   const text = (n: string) => { const label = cueLabel(table, n); return label === n ? n : `${label}（${n}）` }
+  const add = async () => {
+    const label = adding?.trim()
+    if (!label) return
+    const name = await useSceneStore.getState().addEvent(label)
+    setAdding(null)
+    if (name) await retargetSelectedFirings(name)
+  }
   return <div className="scene-firing-row">
     <span className="scene-firing-label" title={t('scene.author.eventHint')}>{t('scene.author.event')}</span>
-    <select className="scene-firing-event" value={same ?? ''} aria-label={t('scene.author.event')} title={t('scene.author.eventHint')}
-      onChange={e => { if (e.target.value) void retargetSelectedFirings(e.target.value) }}>
+    {adding === null ? <select className="scene-firing-event" value={same ?? ''} aria-label={t('scene.author.event')} title={t('scene.author.eventHint')}
+      onChange={e => { const v = e.target.value; if (v === NEW_EVENT) setAdding(''); else if (v) void retargetSelectedFirings(v) }}>
       {same === null && <option value="">{t('scene.author.many')}</option>}
       {options.map(n => <option key={n} value={n}>{text(n)}</option>)}
-    </select>
+      <option value={NEW_EVENT}>{t('scene.author.newEvent')}</option>
+    </select> : <>
+      <input className="scene-firing-event-name" autoFocus value={adding} placeholder={t('scene.author.newEventPlaceholder')} aria-label={t('scene.author.newEventPlaceholder')}
+        onChange={e => setAdding(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void add(); if (e.key === 'Escape') setAdding(null) }} />
+      <button type="button" className="scene-icon-btn" disabled={!adding.trim()} onClick={() => void add()}>{t('scene.author.newEventAdd')}</button>
+      <button type="button" className="scene-icon-btn" onClick={() => setAdding(null)}>{t('common.cancel')}</button>
+    </>}
     <button type="button" className="scene-icon-btn" title={t('scene.author.removeHint')} onClick={e => { e.currentTarget.blur(); void removeSelectedFirings() }}>{t('scene.author.remove')}</button>
   </div>
 }
+
+/** The 「イベント」 option that makes a new event. */
+const NEW_EVENT = '\u0000new'

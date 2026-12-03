@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addFiring, cueLabel, freeCueName, removeFirings, retargetFirings, tapWav, viewerDataWithEvents, type Authored } from './sceneAuthoring'
+import { addFiring, cueLabel, cueNameFrom, freeCueName, removeFirings, retargetFirings, tapWav, viewerDataWithEvents, type Authored } from './sceneAuthoring'
 import type { SceneEvent } from './sceneData'
 import type { CueTable } from './sceneCueTable'
 
@@ -48,6 +48,11 @@ describe('firings made by hand (DEC-119)', () => {
     expect(cueLabel(table, 'hit')).toBe('hit')
     expect(freeCueName(table, 'tap')).toBe('tap_2')
     expect(freeCueName(table, 'new')).toBe('new')
+  })
+  it('makes a cue name from a display name', () => {
+    expect(cueNameFrom('Ball Bounce!')).toBe('ball_bounce')
+    expect(cueNameFrom('ボールの跳ね返り')).toBe('event')
+    expect(cueNameFrom('2nd hit')).toBe('event')
   })
   it('makes a 60 ms mono 16 kHz click', () => {
     const v = new DataView(tapWav())

@@ -71,6 +71,12 @@ export const cueLabel = (table: CueTable | null | undefined, name: string) => {
   return typeof label === 'string' && label ? label : name
 }
 
+/** A cue name from a display name: its ASCII letters and digits in lower case joined by '_'; `event` when that does not start with a letter. */
+export function cueNameFrom(label: string): string {
+  const base = label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+  return /^[a-z]/.test(base) ? base : 'event'
+}
+
 /** A cue name not in `table` from `base` (tap, tap_2, tap_3, …). */
 export function freeCueName(table: CueTable, base: string): string {
   if (!table.cues[base]) return base

@@ -19,7 +19,8 @@ import { onKitManifestWritten } from '@/utils/kitManifestWrites'
 import { chooseClip, defaultAt, parseEventKey } from '@/utils/cueEvents'
 import { positionsForCue } from '@/utils/sceneCueTable'
 import { fetchSampleWav, sampleClipGain, sampleClipName, type SampleMeta } from '@/utils/sceneSamples'
-import { addFiring, removeFirings, retargetFirings, TAP_CUE, tapWav, viewerDataWithEvents, type Authored } from '@/utils/sceneAuthoring'
+import { createVideoProject, readVideoInfo } from '@/utils/sceneNewVideo'
+import { addFiring, cueNameFrom, freeCueName, removeFirings, retargetFirings, TAP_CUE, tapWav, viewerDataWithEvents, type Authored } from '@/utils/sceneAuthoring'
 
 /**
  * Scene tab (haptic authoring) state: the opened game project folder, its
@@ -208,6 +209,10 @@ interface SceneState {
    * (made with its click clip when the table has none). The new firing's recorded index; null when not made.
    */
   addFiringAt: (t: number, name?: string) => Promise<number | null>
+  /** A new video project (DEC-119, B1) for `video` in a new folder in `parent`, then opened; whether it opened. */
+  createFromVideo: (video: File, parent: FileSystemDirectoryHandle) => Promise<boolean>
+  /** A video project: a new one-shot event shown as `label` (its name made from it), felt as a click until a haptic is chosen; its name. */
+  addEvent: (label: string) => Promise<string | null>
   /** A video project: the recorded firings `indices` taken out of viewer-data.json, their overrides with them. */
   removeFiringsAt: (indices: readonly number[]) => Promise<void>
   /** A video project: the recorded firings `indices` made firings of `name` (an event of the table), their overrides with them. */
@@ -602,20 +607,27 @@ export const useSceneStore = create<SceneState>((set, get) => {
     return true
   }
   const authored = (): Authored | null => { const r = get().recorded; return r ? { events: r.full.events, edits: get().edits } : null }
-  /** The placeholder event 「トン」 with its click clip (made once; the table's own `tap` is used as it is). */
-  const ensureTap = async () => {
-    const { lib, table } = get()
-    if (!lib || !table || table.cues[TAP_CUE]) return
-    if (!table.clips[TAP_CUE] && !get().pending.clips[TAP_CUE]) {
+  /** The placeholder click clip `tap` in the table and its WAV pending (made once). */
+  const ensureTapClip = async () => {
+    const table = get().table
+    if (!table || table.clips[TAP_CUE]) return
+    if (!get().pending.clips[TAP_CUE]) {
       const wav = tapWav(), pcm = mono(await decode(wav.slice(0), RATE))
       set(s => ({ pending: { ...s.pending, clips: { ...s.pending.clips, [TAP_CUE]: wav } }, pcm: { ...s.pcm, [TAP_CUE]: pcm } }))
     }
-    get().edit(tb => tb.cues[TAP_CUE] ? null : {
-      ...tb,
-      clips: tb.clips[TAP_CUE] ? tb.clips : { ...tb.clips, [TAP_CUE]: { clip_gain: 1, loop: false, description: 'Placeholder click made in Studio' } },
-      cues: { ...tb.cues, [TAP_CUE]: { label: documentMessage('scene.author.tapLabel'), haptics: [{ clip: TAP_CUE, at: 'pos_neck', gain: 1 }], review: { haptics: 'tentative' } } },
-    })
-    addLog(`event ${TAP_CUE} (placeholder) and ${lib.paths.clips}/${TAP_CUE}.wav made`)
+    get().edit(tb => tb.clips[TAP_CUE] ? null : { ...tb, clips: { ...tb.clips, [TAP_CUE]: { clip_gain: 1, loop: false, description: 'Placeholder click made in Studio' } } })
+  }
+  /** A new one-shot event `name` named `label`, felt as the click until a haptic is chosen. */
+  const newEvent = async (name: string, label: string) => {
+    await ensureTapClip()
+    get().edit(tb => tb.cues[name] ? null : { ...tb, cues: { ...tb.cues, [name]: { label, haptics: [{ clip: TAP_CUE, at: 'pos_neck', gain: 1 }], review: { haptics: 'tentative' } } } })
+    addLog(`event ${name} (${label}) made`)
+  }
+  /** The placeholder event 「トン」 (made once; the table's own `tap` is used as it is). */
+  const ensureTap = async () => {
+    const { lib, table } = get()
+    if (!lib || !table || table.cues[TAP_CUE]) return
+    await newEvent(TAP_CUE, documentMessage('scene.author.tapLabel'))
   }
   const checkOutside = async () => {
     const { root, lib, dirty, busy } = get()
@@ -1089,6 +1101,25 @@ export const useSceneStore = create<SceneState>((set, get) => {
       get().edit(tb => { const next = chooseClip(tb, ref, route, name, { at: videoRouteAt(lib, tb, ref.cue), clipGain: sampleClipGain(sample) }); return next === tb ? null : next })
       addLog(`${key}: ${sample.filename} → ${lib.paths.clips}/${name}.wav`)
     },
+    createFromVideo: async (video, parent) => {
+      let opened = false
+      await guarded(async () => {
+        const info = await readVideoInfo(video)
+        const root = await createVideoProject(parent, video, info.duration, info.fps)
+        addLog(`new video project ${parent.name}/${root.name}: ${video.name}, ${info.duration.toFixed(2)} s at ${info.fps} fps`)
+        opened = await openFolder(root)
+        if (opened) note({ id: 'scene.newVideo.created', params: { folder: root.name } })
+      })
+      return opened
+    },
+    addEvent: label => serial(async () => {
+      const { lib, table } = get()
+      if (!lib || !table || !isVideoProject(lib) || !label.trim()) return null
+      const name = freeCueName(table, cueNameFrom(label))
+      get().versionBeforeEdit()
+      await newEvent(name, label.trim())
+      return name
+    }),
     addFiringAt: (t, name) => serial(async () => {
       const { lib, table, recorded, sel } = get()
       if (!lib || !table || !recorded || !isVideoProject(lib)) return null

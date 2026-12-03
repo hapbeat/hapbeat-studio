@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 import { useSceneStore } from '@/stores/sceneStore'
 import { useScene } from './sceneContext'
 import { useSceneProjectActions } from './useSceneProjectActions'
+import { useSceneNewVideo } from './SceneNewVideo'
 import { VideoOverlay } from './VideoOverlay'
 import { SceneOutputChip } from './SceneOutputToggles'
 import type { FiredShot } from './sceneRuntime'
@@ -122,6 +123,7 @@ export function SceneVideoPanel() {
       <div className="scene-empty-actions">
         <button type="button" className="toolbar-btn primary" disabled={busy} onClick={() => void open()}>{t('scene.open')}</button>
         {rememberedName && <button type="button" className="toolbar-btn" disabled={busy} onClick={() => void reopen()}>{t('scene.reopenNamed', { name: rememberedName })}</button>}
+        <button type="button" className="toolbar-btn" disabled={busy || !('showDirectoryPicker' in window)} onClick={() => useSceneNewVideo.getState().show(true)}>{t('scene.newVideo.menu')}</button>
       </div>
     </div>}
   </div>
