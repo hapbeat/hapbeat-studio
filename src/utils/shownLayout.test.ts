@@ -23,7 +23,7 @@ describe('waveform panel: one file or the material at its firings', () => {
 
   it('says a sequence with the firing count and the file length, one span per firing', () => {
     const layout = { materialSec: 0.12, starts: [0, 0.4, 0.9, 1.3, 1.8, 2.2] }
-    expect(text(layout, 'ja')).toBe('発生に合わせた並び（6 回・素材 0.12 s）')
+    expect(text(layout, 'ja')).toBe('マーカーに合わせた並び（6 回・素材 0.12 s）')
     expect(text(layout, 'en')).toBe('Placed at the firings (6× · material 0.12 s)')
     const spans = layoutPlacements(layout)
     expect(spans).toHaveLength(6)
@@ -32,7 +32,7 @@ describe('waveform panel: one file or the material at its firings', () => {
   })
 
   it('a single firing placed at the scene is still a sequence of one', () => {
-    expect(text({ materialSec: 0.2, starts: [0] }, 'ja')).toBe('発生に合わせた並び（1 回・素材 0.20 s）')
+    expect(text({ materialSec: 0.2, starts: [0] }, 'ja')).toBe('マーカーに合わせた並び（1 回・素材 0.20 s）')
   })
 })
 
