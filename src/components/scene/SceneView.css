@@ -31,6 +31,7 @@
 .scene-info-dim { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
 .scene-info-levels { flex: 1; min-width: 0; }
 .scene-info-state { color: var(--text-muted); }
+.scene-info-repeat { color: rgb(61,214,208); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .scene-timeline-canvas { flex: 1; min-height: 60px; width: 100%; display: block; background: #111316; cursor: pointer; }
 .scene-help { padding: 4px 12px; color: var(--text-muted); font-size: 11px; border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scene-toggles { display: inline-flex; gap: 6px; align-items: center; flex: 0 1 auto; min-width: 0; }
@@ -67,12 +68,27 @@
 /* A firing shown as another event until the scene is re-recorded. */
 /* The mark before the name: one fixed-width cell, so names stay aligned. */
 .scene-overridden i { display: inline-block; width: 1.1em; text-align: center; font-style: normal; color: var(--text-muted); }
-/* The moment of the firing selected on the timeline / here. */
-.scene-item.picked { outline: 1px solid var(--accent-light); outline-offset: -1px; }
-.scene-item.sel { background: rgba(124,92,191,.22); box-shadow: inset 3px 0 0 var(--accent-light); }
-/* A cue of a moment of several cues: indented rows of one fixed height under their row. */
-.scene-subitem { grid-template-columns: 10px minmax(0, 1fr) 38px; height: 24px; padding-top: 0; padding-bottom: 0; padding-left: 34px; font-size: 12px; color: var(--text-secondary); }
-.scene-subitem.sel { color: var(--text-primary); }
+/* The left gutter holds two marks: the timeline's drawn range (a purple line, one continuous line over its rows) and a
+   moment of several firings (a thin square bracket joining its rows). Square ends only. */
+.scene-moments .scene-item { margin-left: 16px; padding-left: 4px; }
+.scene-item.in-view::before { content: ''; position: absolute; left: -12px; width: 3px; top: 0; bottom: -1px; background: var(--accent-light); }
+.scene-item.in-view-first::before { top: 3px; }
+.scene-item.in-view-last::before { bottom: 3px; }
+.scene-item.grp::after { content: ''; position: absolute; left: -6px; width: 4px; top: 0; bottom: -1px; border-left: 1px solid var(--text-muted); }
+.scene-item.grp-first::after { top: 50%; border-top: 1px solid var(--text-muted); }
+.scene-item.grp-last::after { bottom: 50%; border-bottom: 1px solid var(--text-muted); }
+.scene-item.grp-first.grp-last::after { top: 25%; bottom: 25%; }
+/* Rows inside what repeats now (the timeline's band colour), rows of selected firings (stronger). */
+.scene-item.repeat { background: rgba(61,214,208,.08); }
+.scene-item.chosen { background: rgba(124,196,255,.16); }
+/* Rows of the picked event (every firing a change of its haptic changes): its name stands out, the others' fade. */
+.scene-moments.has-pick .scene-item.firing:not(.same) .scene-name { opacity: .5; }
+.scene-item.same .scene-name { color: var(--text-primary); font-weight: 600; }
+/* Which moments the timeline shows: one fixed line over the rows, kept on top while the list scrolls. */
+.scene-moments-inview { position: sticky; top: 0; z-index: 2; height: 22px; line-height: 22px; padding: 0 12px; font-size: 12px; color: var(--text-muted);
+  background: var(--bg-secondary); border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The selected row: the picked firing (a bar or a row clicked), the full replay, a chapter playing. */
+.scene-item.sel { background: rgba(124,92,191,.22); outline: 1px solid var(--accent-light); outline-offset: -1px; }
 /* "Change" on a moment: a one-line request over the following rows (nothing moves). */
 .scene-occ-form { position: absolute; left: 12px; right: 12px; top: 100%; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 4px; padding: 4px; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
 /* A row's right-click menu at the pointer: a MenuPopup (portal on the body, fixed, kept in the window). */
@@ -152,9 +168,40 @@
 .scene-levelmap-point { display: flex; align-items: center; gap: 4px; width: fit-content; height: 26px; padding: 0 4px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 4px; background: rgba(255, 255, 255, .04); }
 .scene-levelmap-point .scene-number { width: 64px; }
 .scene-levelmap-error { height: 1.4em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ff8a80; }
+/* The output selector (DEC-113): equal widths, the pressed one not bolder (its width never changes). */
+.scene-seg.scene-levelmap-kind > button { width: 5em; padding: 0; }
+.scene-seg.scene-levelmap-kind > button.on { font-weight: inherit; }
+.scene-route-balance { gap: 4px 12px; flex-wrap: wrap; font-size: 12px; margin-top: 2px; }
+.scene-route-balance .scene-number { width: 64px; }
+.scene-route-more { margin-top: 4px; }
+.scene-route-pannote { font-size: 11px; flex-basis: 100%; }
+/* Room for the longest output note (pitch, up to 4 lines in the side panel), so switching the output does not move the graphs below. */
+.scene-levelmap-kindnote { min-height: 5.6em; }
+.scene-route-more.on { color: var(--haptic-strong); }
 /* Timeline: "Change" opened from a marker, over the canvas (nothing moves). */
 .scene-timeline { position: relative; }
 .scene-timeline-canvas:focus { outline: 1px solid var(--accent-light); outline-offset: -1px; }
+/* Timeline header: the lane chips and the locks, each one segmented shape (two labels side by side). */
+.scene-seg.scene-tl-seg > button.sound.on { background: var(--sound-soft); color: var(--sound-strong); }
+.scene-seg.scene-tl-seg > button:disabled { opacity: .45; cursor: default; }
+/* 「発生」 panel: the selected firings' gain and time, compact (two columns where it fits). */
+.scene-firing-panel { display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 0; overflow: auto; box-sizing: border-box; padding: 6px 8px;
+  font-size: 12px; font-variant-numeric: tabular-nums; }
+.scene-firing-empty { color: var(--text-muted); }
+.scene-firing-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text-primary); }
+.scene-firing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 16px; align-items: center; }
+.scene-firing-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.scene-firing-actions { flex-wrap: wrap; row-gap: 4px; }
+.scene-firing-label { flex: none; min-width: 3.5em; white-space: nowrap; color: var(--text-muted); }
+.scene-firing-row input[type="range"] { flex: 1; min-width: 40px; }
+.scene-firing-panel .scene-number { width: 68px; }
+/* The breakdown: one line of fixed height (red when the sent value is clipped). */
+.scene-firing-line { min-height: 1.4em; color: var(--text-muted); }
+.scene-firing-line.clipped { color: #ff8a80; }
+/* A game project (DEC-114): the time row's one line, the split form under its buttons, the unused viewer-edits.json count. */
+.scene-firing-dim { color: var(--text-muted); white-space: normal; }
+.scene-firing-split { position: relative; }
+.scene-firing-note { color: var(--text-muted); font-size: 11px; }
 
 /* Chapters (moments panel): label and range, the one playing marked like a selected row. */
 .scene-chapters { border-bottom: 1px solid var(--border); }
@@ -199,37 +246,65 @@
 .scene-event-jitter[open] > summary { grid-column: 1 / -1; }
 
 /*
- * Strength panel (DEC-102 r3), three rows so the default dock height shows everything: the selection line, the faders
- * (one fixed height; the mixer scrolls sideways, and the selection's fader moves under it when the panel is narrow),
- * the breakdown.
+ * Strength panel = the master mixer (DEC-112): a header line (title, edits that match nothing, Undo / Redo, 「版」) and
+ * the faders in a grid that wraps (auto-fill columns of at least 80 px; the rows share the height left, so every fader
+ * shows at once and the tracks get shorter as rows are added). Only when a row would fall under 64 px does the grid
+ * scroll (more events than the dock can hold).
  */
-.scene-strength { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: auto; font-size: 12px; font-variant-numeric: tabular-nums; outline: none; }
+.scene-strength { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; font-size: 12px; font-variant-numeric: tabular-nums; }
 .scene-strength h3 { margin: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
-.scene-strength-head { display: flex; align-items: center; gap: 10px; padding: 6px 8px 0; flex: none; }
-.scene-strength-count { flex: 1 1 auto; min-width: 0; min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.scene-strength-body { display: flex; flex-wrap: wrap; flex: none; }
-.scene-strength-mixer { display: flex; gap: 2px; flex: 1 1 260px; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 8px; align-items: flex-start; }
-.scene-strength-sel { display: flex; gap: 8px; flex: none; padding: 8px; border-left: 1px solid var(--border); }
-.scene-strength-strip { flex: 0 0 84px; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.scene-strength-overall { border-right: 1px solid var(--border); margin-right: 4px; padding-right: 4px; }
-.scene-strength-track { position: relative; flex: none; height: 120px; display: flex; justify-content: center; }
+.scene-strength-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 8px 0; flex: none; }
+.scene-strength-head-end { display: inline-flex; gap: 4px; margin-left: auto; }
+.scene-strength-orphans { display: inline-flex; align-items: center; gap: 6px; color: #e0a030; white-space: nowrap; }
+.scene-strength-mixer { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); grid-auto-rows: minmax(64px, 1fr); gap: 4px 2px; padding: 6px 8px 8px; }
+.scene-strength-mixer > .scene-panel-empty { grid-column: 2 / -1; }
+.scene-strength-strip { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.scene-strength-overall { border-right: 1px solid var(--border); }
+.scene-strength-track { position: relative; flex: 1 1 auto; min-height: 24px; display: flex; justify-content: center; }
 .scene-strength-fader { writing-mode: vertical-lr; direction: rtl; height: 100%; width: 20px; margin: 0; cursor: pointer; }
 .scene-strength-unity { position: absolute; left: 50%; width: 30px; margin-left: -15px; height: 1px; background: rgba(255,255,255,.35); pointer-events: none; }
-.scene-strength-value { display: inline-block; min-width: 46px; text-align: center; color: var(--text-primary); }
-.scene-strength-ratio { min-width: 104px; }
-.scene-strength-label, .scene-strength-range { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
-/* The overall label and a firing range may take two lines; two are kept so a range change never moves M / S. */
-.scene-strength-overall .scene-strength-label, .scene-strength-range { white-space: normal; line-height: 1.25; min-height: 2.5em; }
+.scene-strength-line { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.scene-strength-value { display: inline-block; min-width: 38px; text-align: center; color: var(--text-primary); }
+.scene-strength-label { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 .scene-strength-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: none; color: var(--accent-light); cursor: pointer; padding: 0; font: inherit; }
-.scene-strength-ms { display: inline-flex; gap: 3px; }
-.scene-strength-m, .scene-strength-s { width: 22px; height: 18px; padding: 0; font-size: 11px; line-height: 1; border: 1px solid #4a525c; border-radius: 3px; background: none; color: var(--text-muted); cursor: pointer; }
+.scene-strength-ms { display: inline-flex; gap: 2px; }
+.scene-strength-m, .scene-strength-s { width: 18px; height: 18px; padding: 0; font-size: 11px; line-height: 1; border: 1px solid #4a525c; border-radius: 3px; background: none; color: var(--text-muted); cursor: pointer; }
 .scene-strength-m.on { background: #c0392b; border-color: #c0392b; color: #fff; }
 .scene-strength-s.on { background: #d4a017; border-color: #d4a017; color: #111; }
-.scene-strength-relative { flex: 0 0 110px; width: 110px; }
-.scene-strength-buttons { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-.scene-strength-buttons .scene-row { margin: 0; }
-.scene-strength-detail { display: flex; align-items: flex-start; gap: 10px; padding: 6px 8px; border-top: 1px solid var(--border); flex: none; }
-.scene-strength-detail-line { flex: 1 1 auto; min-width: 0; height: 2.6em; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.scene-strength-clipped { margin-left: 8px; color: #ff4d4d; }
+/* 「版」 menu: a MenuPopup (portal on the body, fixed, kept in the window). */
+.scene-versions-menu { position: fixed; z-index: 1000; width: min(440px, calc(100vw - 16px)); display: flex; flex-direction: column; gap: 6px; padding: 6px; overflow: auto; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.4); color: var(--text-primary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.scene-versions-save { display: flex; gap: 4px; }
+.scene-versions-name { flex: 1 1 auto; min-width: 0; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-light); border-radius: 4px; padding: 1px 4px; font-size: 12px; }
+.scene-versions-list { display: flex; flex-direction: column; gap: 2px; }
+.scene-versions-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px; padding: 2px 0; }
+.scene-versions-row + .scene-versions-row { border-top: 1px solid var(--border); }
+.scene-versions-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scene-event-jitter label:has(.scene-jitter-range) { grid-template-columns: minmax(0, 1fr) auto auto; }
 .scene-jitter-range { display: inline-block; min-width: 92px; font-variant-numeric: tabular-nums; }
+/* 「触覚の選択」 (a video project, A1・A2): a wide button, then an inline list under it. */
+.scene-chooser { margin: 4px 0 8px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.03); }
+.scene-chooser details { margin-top: 4px; }
+.scene-chooser summary { cursor: pointer; font-size: 12px; }
+.scene-chooser-list { margin: 2px 0 0; padding: 0; list-style: none; max-height: 240px; overflow-y: auto; }
+.scene-chooser-row { display: flex; align-items: center; gap: 4px; padding: 1px 0; }
+.scene-chooser-row.on .scene-chooser-pick { color: var(--haptic-strong); }
+.scene-chooser-pick { flex: 1; min-width: 0; text-align: left; padding: 2px 4px; font-size: 12px; color: var(--text-primary); background: transparent; border: 1px solid transparent; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene-chooser-pick:hover:not(:disabled) { border-color: rgba(255,255,255,.2); }
+.scene-chooser-mark { display: inline-block; width: 1.2em; color: var(--text-muted); }
+.scene-chooser-row.on .scene-chooser-mark { color: var(--haptic-strong); }
+.scene-chooser-head { margin-top: 6px; font-size: 12px; font-weight: 600; }
+/* The row's buttons: fixed widths (ja / en labels differ), so the names stay aligned. */
+.scene-chooser-act { min-width: 4.5em; text-align: center; }
+.scene-chooser-act.primary { background: var(--accent-dim); border-color: var(--accent); }
+.scene-chooser-state { display: inline-block; min-width: 4.5em; text-align: center; font-size: 12px; color: var(--haptic-strong); }
+.scene-random-note { font-size: 12px; }
+
+/* 「動画から新規作成」 (DEC-119) */
+.scene-new-video .modal-body { display: flex; flex-direction: column; gap: 10px; }
+.scene-new-video-row { display: grid; grid-template-columns: 6em 1fr auto; align-items: center; gap: 8px; }
+.scene-new-video-label { opacity: 0.8; }
+.scene-new-video-value { overflow-wrap: anywhere; }
+.scene-new-video-folder { min-height: 1.4em; overflow-wrap: anywhere; }
+.scene-new-video-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.scene-event-name input { margin-left: 6px; min-width: 8em; }
+.scene-event-more > summary { cursor: pointer; padding: 4px 0; opacity: 0.85; }

@@ -2,10 +2,10 @@ import type { SceneLib } from './sceneData'
 import type { MaterialReserve } from './editorUiSettings'
 import {
   type CueReview, type ReviewState,
-  clampNumber, isLoopCue, soundClipGain, positionsForCue, routeAlternates, routeClips, sfxAlternates, sfxSounds, VARIANT_NAME,
+  clampNumber, clampRate, isLoopCue, routePan, routeRate, soundClipGain, positionsForCue, routeAlternates, routeClips, sfxAlternates, sfxSounds, VARIANT_NAME,
   type CueEntry, type CueRoute, type CueSfx, type CueTable, type CueVariant, type CueVariation, type PickMode, type DistanceFalloff, type CueEmit,
 } from './sceneCueTable'
-import type { LevelMap } from './levelMap'
+import { MAP_DEFAULTS, MAP_KEYS, MAP_RANGES, type LevelMap } from './levelMap'
 import { curveAt, type RampCurve } from './rampCurve'
 
 /**
@@ -392,7 +392,14 @@ function edited(table: CueTable, ref: EventRef, change: (entry: CueEntry | CueVa
   return next
 }
 
-export interface HapticDecision { ref: EventRef; clip: string; /** at / gain for a new route (used only when the event has none). */ at: string; gain: number; /** A new clip entry's clip_gain (default 1). */ clipGain?: number }
+export interface HapticDecision {
+  ref: EventRef; clip: string; /** at / gain for a new route (used only when the event has none). */ at: string; gain: number; /** A new clip entry's clip_gain (default 1). */ clipGain?: number
+  /**
+   * 'replace' (a video project's default): `clip` becomes the only ★ of the first route and the former ★ go to the
+   * alternates (chooseClip). 'add' (default): it joins the alternates, or is starred when nothing is.
+   */
+  mode?: 'add' | 'replace'
+}
 
 // ── Starred (played) and alternates (DEC-089) ──
 
@@ -432,6 +439,7 @@ function adoptInto(starred: readonly string[], alternates: readonly string[], na
  * gets its own copy first. The review goes back to tentative only when what plays changed.
  */
 export function applyHapticDecision(table: CueTable, d: HapticDecision): CueTable {
+  if (d.mode === 'replace') return chooseClip(table, d.ref, 0, d.clip, { at: d.at, gain: d.gain, clipGain: d.clipGain })
   const next = edited(table, d.ref, (entry, effective) => {
     const routes = effective.haptics
     let plays = true
@@ -445,6 +453,30 @@ export function applyHapticDecision(table: CueTable, d: HapticDecision): CueTabl
     if (plays) entry.review = { ...(entry.review ?? {}), haptics: 'tentative' }
   })
   if (!next.clips[d.clip]) next.clips[d.clip] = { clip_gain: clampNumber(d.clipGain ?? 1, 0, 1), loop: isLoopCue(table, d.ref.cue), description: `Decided in Studio for ${eventKey(d.ref)}` }
+  return next
+}
+/**
+ * 「触覚の選択」 (a video project's swap, one step): `clip` becomes the only ★ of route `route` of what `ref` plays; the
+ * former ★ go to the front of the alternates (kept for a quick swap back, never removed). An event without a route
+ * gets one at `fresh.at` (gain `fresh.gain`, default 1). The clip entry is added like a decision (clip_gain
+ * `fresh.clipGain`, default 1; the cue's loop kind); an existing one keeps its values. A variant that inherited its
+ * haptics gets its own copy first (edited). The same table back (no change) when `clip` is already the only ★.
+ */
+export function chooseClip(table: CueTable, ref: EventRef, route: number, clip: string, fresh: { at: string; gain?: number; clipGain?: number }): CueTable {
+  const e = effectiveEvent(table, ref)
+  if (!e) throw new Error(`unknown event ${eventKey(ref)}`)
+  const r = e.haptics[route]
+  if (r && routeClips(r).length === 1 && routeClips(r)[0] === clip && table.clips[clip]) return table
+  const next = edited(table, ref, (entry, effective) => {
+    const routes = effective.haptics
+    if (routes[route]) {
+      const before = routeClips(routes[route])
+      routes[route] = routeWith(routes[route], [clip], [...before, ...routeAlternates(routes[route])].filter(x => x !== clip))
+    } else routes.push({ clip, at: fresh.at, gain: clampNumber(fresh.gain ?? 1, 0, 2) })
+    entry.haptics = routes
+    entry.review = { ...(entry.review ?? {}), haptics: 'tentative' }
+  })
+  if (!next.clips[clip]) next.clips[clip] = { clip_gain: clampNumber(fresh.clipGain ?? 1, 0, 1), loop: isLoopCue(table, ref.cue), description: `Chosen in Studio for ${eventKey(ref)}` }
   return next
 }
 /**
@@ -537,12 +569,23 @@ export function setRouteClips(table: CueTable, ref: EventRef, index: number, cli
     if (route) entry.haptics![index] = routeWith(route, clips)
   })
 }
-export function updateOwnRoute(table: CueTable, ref: EventRef, index: number, patch: { at?: string; gain?: number }): CueTable {
+/**
+ * `pan` / `rate` (DEC-113): the route's fixed value, kept in −1..1 / 0.25..4; the default (0 / 1) leaves the key out.
+ * A route whose panMap / rateMap decides it is left as it is (the map is changed in the input → output section).
+ */
+export function updateOwnRoute(table: CueTable, ref: EventRef, index: number, patch: { at?: string; gain?: number; pan?: number; rate?: number }): CueTable {
   return edited(table, ref, entry => {
     const route = entry.haptics?.[index]
     if (!route) return
     if (patch.at !== undefined) route.at = patch.at
     if (patch.gain !== undefined) route.gain = clampNumber(patch.gain, 0, 2)
+    for (const kind of ['pan', 'rate'] as const) {
+      const x = patch[kind]
+      // Not a number (NaN, ±Infinity) changes nothing (clampNumber would make it the range's low end).
+      if (x === undefined || !Number.isFinite(x) || route[MAP_KEYS[kind]] !== undefined) continue
+      const v = Math.round(clampNumber(x, MAP_RANGES[kind][0], MAP_RANGES[kind][1]) * 1000) / 1000
+      if (v === MAP_DEFAULTS[kind]) delete route[kind]; else route[kind] = v
+    }
   })
 }
 export function removeOwnRoute(table: CueTable, ref: EventRef, index: number): CueTable {
@@ -560,6 +603,20 @@ export function setLevelMap(table: CueTable, cue: string, where: 'sfx' | number,
     const next = { ...target }
     if (map) next.levelMap = map; else delete next.levelMap
     if (where === 'sfx') entry.sfx = next as CueSfx; else entry.haptics![where] = next as CueRoute
+  })
+}
+/**
+ * A loop cue route's panMap / rateMap (DEC-113): set (the route's fixed `pan` / `rate` goes, the map replaces it) or
+ * removed (undefined: the route is back to its fixed value, absent = 0 / 1). Level maps: setLevelMap.
+ */
+export function setRouteMap(table: CueTable, cue: string, index: number, kind: 'pan' | 'rate', map: LevelMap | undefined): CueTable {
+  const key = MAP_KEYS[kind]
+  return edited(table, { cue, variant: null }, entry => {
+    const route = entry.haptics?.[index]
+    if (!route) return
+    const next: CueRoute = { ...route }
+    if (map) { next[key] = map; delete next[kind] } else delete next[key]
+    entry.haptics![index] = next
   })
 }
 /**
@@ -806,7 +863,13 @@ export interface Shot {
   jitterDb: number
   /** Haptic playback rate (frequency and length together). */
   rate: number
-  routes: { clip: string; at: string; /** route gain × gain jitter (× clip gain is applied by the player). */ gain: number }[]
+  routes: {
+    clip: string; at: string; /** route gain × gain jitter (× clip gain is applied by the player). */ gain: number
+    /** The route's pan (−1..1, DEC-113; absent = 0). */
+    pan?: number
+    /** The route's rate × this firing's rate jitter, kept in 0.25..4 (cue-table §5.4; absent = the shot's `rate`). */
+    rate?: number
+  }[]
 }
 const jitter = (amount: number | undefined, random: () => number) => amount ? (random() * 2 - 1) * amount : 0
 
@@ -864,7 +927,7 @@ export function fireShot(e: EffectiveEvent, loop: boolean, picker: MaterialPicke
   const routes = e.haptics.flatMap((r, i) => {
     const clips = routeClips(r)
     const clip = index >= 0 && clips.length === sounds.length ? clips[index] : picker.pick(`${key}#${i}`, clips, v.pick)
-    return clip ? [{ clip, at: r.at, gain: r.gain * hapticScale * gain }] : []
+    return clip ? [{ clip, at: r.at, gain: r.gain * hapticScale * gain, pan: routePan(r), rate: loop ? routeRate(r) : clampRate(routeRate(r) * rate) }] : []
   })
   return { sound, soundGain: (e.sfx?.volume ?? 0) * sfxScale * gain, pitchSt, jitterDb, rate, routes }
 }

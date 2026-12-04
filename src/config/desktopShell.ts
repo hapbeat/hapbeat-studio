@@ -88,13 +88,22 @@ function detectDesktopShell(): boolean {
 /** Inside the desktop app (or a browser testing its layout with `?shell=desktop`). Fixed for the page's life. */
 export const IS_DESKTOP_SHELL = detectDesktopShell()
 
+/**
+ * The workshop build of the desktop app (`?workshop=1`, hapbeat-studio-desktop workshop/electron-builder.json): every
+ * tab from the start (the Scene and the editor), until "Show all features" is turned off there.
+ */
+export const IS_WORKSHOP = (() => {
+  try { return typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('workshop') === '1' } catch { return false }
+})()
+
 const FULL_UI_KEY = 'hapbeat-studio-desktop-full-ui'
 
 function readFullUi(): boolean {
   try {
-    return localStorage.getItem(FULL_UI_KEY) === '1'
+    const stored = localStorage.getItem(FULL_UI_KEY)
+    return stored === null ? IS_WORKSHOP : stored === '1'
   } catch {
-    return false
+    return IS_WORKSHOP
   }
 }
 
@@ -126,8 +135,8 @@ export function useSimpleUi(): boolean {
   return isSimpleUi(IS_DESKTOP_SHELL, fullUi)
 }
 
-/** Top tabs of the simple layout: Kit, UI (display) and Manage (devices). */
-export const SIMPLE_TABS: readonly string[] = ['kit', 'display', 'devices']
+/** Top tabs of the simple layout: Kit, the Scene (videos with haptics), UI (display) and Manage (devices). */
+export const SIMPLE_TABS: readonly string[] = ['kit', 'scene', 'display', 'devices']
 
 export function visibleTabs<T extends string>(all: readonly T[], simple: boolean): T[] {
   return simple ? all.filter((tab) => SIMPLE_TABS.includes(tab)) : [...all]

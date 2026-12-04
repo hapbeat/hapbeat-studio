@@ -2,29 +2,31 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePageVisible } from '@/hooks/usePageVisible'
 import type { DockviewApi } from 'dockview-react'
 import { useI18n } from '@/i18n/I18nProvider'
-import { useHelperConnection } from '@/hooks/useHelperConnection'
 import { useSceneSettingsFolderSync } from '@/hooks/useSceneSettingsFolderSync'
 import type { SettingsSyncNotice } from '@/hooks/useEditorSettingsFolderSync'
 import { useConfirm } from '@/components/common/useConfirm'
-import { useDeviceStore } from '@/stores/deviceStore'
 import { useSceneStore } from '@/stores/sceneStore'
 import { useWaveformStore } from '@/stores/waveformStore'
 import { useSceneOverrides } from '@/hooks/useSceneOverrides'
 import { useSceneSettings } from '@/stores/sceneSettings'
-import { useScenePlayback } from '@/stores/scenePlayback'
-import { resolvePlaybackTargets } from '@/utils/playbackDevices'
-import { matchesAddress, RETRY_MS, tableTargets, type HapticDevice, type StreamAck, type StreamDisplaced, type StreamLost } from '@/utils/sceneHaptics'
-import { focusEvent, isTick } from '@/utils/sceneData'
+import { focusEvent, isTick, isVideoProject } from '@/utils/sceneData'
 import { isTypingTarget } from '@/utils/playbackShortcut'
 import { openSceneSelectionInEditor } from '@/stores/eventStore'
 import { SceneRuntime } from './sceneRuntime'
+import { useSceneRuntimeHelper } from './useSceneRuntimeHelper'
 import { useSceneStrength } from '@/stores/sceneStrength'
+import { strengthStep } from '@/utils/sceneStrength'
+import { firingSelectionAt } from '@/utils/sceneTimelineEdit'
 import { SceneContext, type SceneShared } from './sceneContext'
 import { SceneDockLayout } from './SceneDockLayout'
 import { SceneTopBar } from './SceneTopBar'
+import { addFiringNow, duplicateSelectedFirings, removeSelectedFirings } from './sceneAuthorActions'
 import { useSceneKitCheck } from './SceneKitStatus'
 import '@/components/waveform/WaveformEditor.css'
 import './SceneView.css'
+
+/** ↑ / ↓ strength steps this close (ms, auto-repeat included) are one change (one undo step), like the timeline's Alt + wheel. */
+const KEY_BURST_MS = 400
 
 /**
  * Scene tab: check and edit a game project's haptic / sound cue assignment
@@ -48,51 +50,14 @@ export function SceneView({ active }: { active: boolean }) {
   useSceneOverrides()
 
   const root = useSceneStore(s => s.root)
-  const table = useSceneStore(s => s.table)
   const dirty = useSceneStore(s => s.dirty)
   const notice = useSceneStore(s => s.notice)
   const onSettingsNotice = useCallback((value: SettingsSyncNotice) => setLayoutNotice(value.kind === 'unreadable'
     ? t('scene.settings.unreadable', { error: value.error, file: value.keptAs }) : t('scene.settings.writeFailed', { error: value.error })), [t])
   useSceneSettingsFolderSync(root, onSettingsNotice)
 
-  // Haptic targets: the shared Kit device selection (Devices modal), narrowed to devices whose address a table route
-  // reaches; with all devices on, every selected device (every route plays on all of them, cue-table §4.5 substitution).
-  const { isConnected, devices, send, subscribe } = useHelperConnection()
-  const kitSelectedIps = useDeviceStore(s => s.kitSelectedIps)
-  const allDevices = useScenePlayback(s => s.allDevices)
-  const targetDevices = useMemo<HapticDevice[]>(() => {
-    if (!isConnected || !table) return []
-    const targets = tableTargets(table)
-    return resolvePlaybackTargets(devices, kitSelectedIps).filter(d => allDevices || (d.address && targets.some(tg => matchesAddress(tg, d.address))))
-      .map(d => ({ ipAddress: d.ipAddress, address: d.address, name: d.name }))
-  }, [isConnected, table, devices, kitSelectedIps, allDevices])
-  useEffect(() => {
-    runtime.setHelper({ send: (type, payload) => send({ type, payload } as Parameters<typeof send>[0]), connected: isConnected, devices: targetDevices })
-  }, [runtime, send, isConnected, targetDevices])
+  const { isConnected, targetDevices } = useSceneRuntimeHelper(runtime)
   const kit = useSceneKitCheck(targetDevices, isConnected)
-  // This tab's stream acknowledgements go to the mixer (a rejected BEGIN re-opens the stream) and, like helper errors
-  // while this tab streams, to the Project panel log.
-  useEffect(() => subscribe(message => {
-    const p = (message.payload ?? {}) as StreamAck
-    if (message.type === 'stream_ack' && runtime.ownsStream(p.stream_id)) {
-      useSceneStore.getState().addLog(`stream_ack ${p.stream_id} ${p.status ?? ''}${p.targets ? ' → ' + p.targets.join(', ') : ''}${p.deferred ? ` (${t('scene.log.deferred')}: ${p.deferred.join(', ')})` : ''}${p.message ? ' ' + p.message : ''}`)
-      runtime.streamAck(p)
-    } else if (message.type === 'stream_displaced' && runtime.ownsStream(p.stream_id)) {
-      const d = message.payload as StreamDisplaced
-      useSceneStore.getState().addLog(`stream_displaced ${d.stream_id} → ${(d.targets ?? []).join(', ')}: ${t(d.same_client ? 'scene.log.displacedSameClient' : 'scene.log.displaced', { by: d.by ?? '?', seconds: RETRY_MS / 1000 })}`)
-      runtime.streamDisplaced(d)
-    } else if (message.type === 'stream_lost' && runtime.ownsStream(p.stream_id)) {
-      const l = message.payload as StreamLost
-      useSceneStore.getState().addLog(`stream_lost ${l.stream_id} → ${(l.targets ?? []).join(', ')}: ${t('scene.log.lost', { reason: l.reason ?? '?', seconds: RETRY_MS / 1000 })}`)
-      runtime.streamLost(l)
-    } else if (message.type === 'error' && runtime.streaming) useSceneStore.getState().addLog(`helper error: ${p.message ?? ''}`)
-  }), [subscribe, runtime, t])
-  // Leaving the page (reload / close): end the device streams now, the helper otherwise ends them only on the socket close.
-  useEffect(() => {
-    const end = () => runtime.endStreams()
-    window.addEventListener('pagehide', end); window.addEventListener('beforeunload', end)
-    return () => { window.removeEventListener('pagehide', end); window.removeEventListener('beforeunload', end) }
-  }, [runtime])
 
   const { ask, dialog } = useConfirm()
   const confirmDiscard = useCallback(() => ask({ message: t('scene.confirmDiscard'), danger: true }), [ask, t])
@@ -105,19 +70,52 @@ export function SceneView({ active }: { active: boolean }) {
   // Keys (viewer's): ↑↓ item, Space play (App forwards it as studio:scene-playback), ←→ frame / Shift 1 s,
   // E before the cue, W ±0.5 s loop, R restart, F back to the full replay (where the moment / span is now), S speed, L loop, , . previous / next cue, M sound, H haptics,
   // O the selected event in the editor, 1–9 the project's chapters 1–9 (only with chapters: digits stay free otherwise).
-  // Strength edits (the strength panel / timeline): Ctrl+Z undo, Ctrl+Shift+Z / Ctrl+Y redo, Esc clears the firing selection.
+  // Strength edits (the strength panel / timeline): Ctrl+Z undo, Ctrl+Shift+Z / Ctrl+Y redo, Esc clears the firing selection,
+  // ↑↓ on the focused timeline with a firing selection: ±1 dB (Shift ±3 dB), shown live and one undo step per burst
+  // (held or pressed within KEY_BURST_MS: applied on the key's release or after that pause; not while the strength is locked).
   useEffect(() => {
     if (!active) return
     const playback = () => { if (useSceneStore.getState().items.length) { runtime.audio(); runtime.togglePlay() } }
+    const burst = { ratio: 1, timer: undefined as ReturnType<typeof setTimeout> | undefined }
+    const commit = () => {
+      clearTimeout(burst.timer); burst.timer = undefined
+      const ratio = burst.ratio, st = useSceneStrength.getState()
+      burst.ratio = 1
+      if (ratio === 1) return
+      st.setDragRatio(null)
+      st.scaleSelected(ratio)
+    }
+    // A key that moves the picked cue (↑↓, E, , .) also moves the firing selection to it, as a moments row click does: the
+    // selected row, the chosen bar and the 「発生」 panel always name one firing.
+    const syncFiring = () => {
+      const s = useSceneStore.getState(), sel = s.sel
+      useSceneStrength.getState().select(sel && sel.t != null && s.data
+        ? firingSelectionAt(s.table, s.lib?.ticks ?? [], s.data.full.events, s.edited?.full.events ?? null, sel.name, sel.t) : [], 'replace')
+    }
+    const keyup = (e: KeyboardEvent) => { if (burst.timer !== undefined && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) commit() }
     const keydown = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
       // Not while a dialog is open (its own Esc / buttons; a strength edit under it would go unseen).
       if (!e.altKey && !e.defaultPrevented && !isTypingTarget(el) && !document.querySelector('[aria-modal="true"]') && !(el.closest && el.closest('[role="dialog"]'))) {
         const st = useSceneStrength.getState(), k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey
         let done = false
+        // A strength burst still showing is applied first (Undo then takes it back as one step).
+        if (mod && (k === 'z' || k === 'y') && burst.timer !== undefined) commit()
         if (mod && k === 'z' && !e.shiftKey) { if (st.undo.length) { st.undoLast(); done = true } }
         else if (mod && ((k === 'z' && e.shiftKey) || k === 'y')) { if (st.redo.length) { st.redoLast(); done = true } }
         else if (!mod && e.key === 'Escape' && st.selected.size) { st.clear(); done = true }
+        else if (mod && !e.shiftKey && k === 'd' && st.selected.size && isVideoProject(useSceneStore.getState().lib)) { void duplicateSelectedFirings(); done = true }
+        else if (!mod && (e.key === 'Delete' || e.key === 'Backspace') && st.selected.size && isVideoProject(useSceneStore.getState().lib)) { void removeSelectedFirings(); done = true }
+        else if (!mod && !e.shiftKey && k === 'a' && isVideoProject(useSceneStore.getState().lib) && useSceneStore.getState().table) { void addFiringNow(runtime.video.currentTime); done = true }
+        // ↑↓ on the focused timeline with firings selected: their strength ±1 dB (Shift ±3 dB) instead of the moment.
+        else if (!mod && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && st.selected.size && el.classList?.contains('scene-timeline-canvas')) {
+          if (!useSceneSettings.getState().lockGain) {
+            burst.ratio *= strengthStep(e.shiftKey) ** (e.key === 'ArrowUp' ? 1 : -1)
+            st.setDragRatio(burst.ratio)
+            clearTimeout(burst.timer); burst.timer = setTimeout(commit, KEY_BURST_MS)
+          }
+          done = true
+        }
         if (done) { e.preventDefault(); return }
       }
       if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(el) || (el.closest && el.closest('input'))) return
@@ -146,10 +144,15 @@ export function SceneView({ active }: { active: boolean }) {
       else if (/^[1-9]$/.test(key) && Number(key) <= (s.data?.chapters.length ?? 0)) runtime.playChapter(Number(key) - 1)
       else return
       e.preventDefault()
+      if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'e' || key === ',' || key === '.') syncFiring()
     }
     window.addEventListener('keydown', keydown)
+    window.addEventListener('keyup', keyup)
     window.addEventListener('studio:scene-playback', playback)
-    return () => { window.removeEventListener('keydown', keydown); window.removeEventListener('studio:scene-playback', playback) }
+    return () => {
+      window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup); window.removeEventListener('studio:scene-playback', playback)
+      if (burst.timer !== undefined) commit()
+    }
   }, [active, runtime])
   useEffect(() => useSceneSettings.subscribe((s, prev) => { if (s.loop !== prev.loop) runtime.applyLoop() }), [runtime])
 

@@ -75,6 +75,10 @@ interface EventState {
   pickScene: (key: string, choice: TrialSceneChoice | null) => void
   /** Selects `key`, switches to the editor tab and focuses the Events / Event detail panels. */
   openInEditor: (key: string) => void
+  /** Bumped when the Scene tab opens a clip for adjusting: the editor fronts its waveform and effects panels. */
+  adjustRequest: number
+  /** Switches to the editor tab with the clip just opened for adjusting in front (its waveform and the effects). */
+  showAdjust: () => void
   /** The event whose firings the Scene tab lists (DEC-085: every moment of an event is checked there). */
   sceneOccurrences: string | null
   /** Lists event `key`'s firings in the Scene tab and switches to it. */
@@ -125,6 +129,11 @@ export const useEventStore = create<EventState>((set, get) => ({
     if (choice) scenePicks[key] = choice; else delete scenePicks[key]
     return { scenePicks }
   }),
+  adjustRequest: 0,
+  showAdjust: () => {
+    set({ adjustRequest: get().adjustRequest + 1 })
+    window.dispatchEvent(new CustomEvent(OPEN_TAB_EVENT, { detail: 'editor' }))
+  },
   openInEditor: key => {
     set({ selected: key, focusRequest: get().focusRequest + 1 })
     window.dispatchEvent(new CustomEvent(OPEN_TAB_EVENT, { detail: 'editor' }))

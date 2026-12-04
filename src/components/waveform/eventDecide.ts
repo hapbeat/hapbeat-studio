@@ -7,6 +7,7 @@ import { resample } from '@/utils/audioDsp'
 import { CLIP_NAME, encodePcm16Wav, isLoopCue, SOUND_NAME } from '@/utils/sceneCueTable'
 import { readProjectFile, writeProjectFile } from '@/utils/sceneProject'
 import { RATE } from '@/utils/sceneHaptics'
+import { isVideoProject } from '@/utils/sceneData'
 import { addEventMark, applyHapticDecision, applySoundDecision, defaultAt, effectiveEvent, nextWavName, ownerKeys, parseEventKey, safeWavName, sameBytes, wavBaseName } from '@/utils/cueEvents'
 import { routeClips, setSoundClipGain, sfxSounds } from '@/utils/sceneCueTable'
 import { clipGainForPeak, normalizeGain, peakOf } from '@/utils/materialLevel'
@@ -136,6 +137,8 @@ export interface DecisionInput {
   name: string | null
   /** For events without a haptic route; null = the project's default position (scene multiplier 1). */
   at: string | null
+  /** A haptic: 'replace' = the new clip becomes the only ★ (the former ★ go to the alternates); absent = 'replace' in a video project, else 'add'. */
+  mode?: 'add' | 'replace'
   /** Pre-encoded WAV (the dialog encodes once to suggest a name). */
   wav?: ArrayBuffer
   /** The clip_gain of a new material written from `wav` (its size before normalizing × the rated strength). */
@@ -171,7 +174,7 @@ export async function runDecision(input: DecisionInput): Promise<{ ok: true; res
   for (const key of events) {
     const ref = parseEventKey(key)
     next = input.target === 'haptic'
-      ? applyHapticDecision(next, { ref, clip: picked.name, at: input.at ?? defaultAt(lib, next, ref.cue), gain: 1, clipGain: encoded.clipGain })
+      ? applyHapticDecision(next, { ref, clip: picked.name, at: input.at ?? defaultAt(lib, next, ref.cue), gain: 1, clipGain: encoded.clipGain, mode: input.mode ?? (isVideoProject(lib) ? 'replace' : 'add') })
       : applySoundDecision(next, ref, picked.name)
   }
   // A new sound gets its base level; one already in the table keeps its own.

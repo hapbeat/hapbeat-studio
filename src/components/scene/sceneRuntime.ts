@@ -4,11 +4,11 @@ import { effectiveOutput, useScenePlayback, type SceneOutput } from '@/stores/sc
 import { perfTrack } from '@/utils/perfRegistry'
 import { useSceneSettings } from '@/stores/sceneSettings'
 import { clipEnd, focusEvent, itemEvents, levelAt, momentStart, type SceneItem, type VisibleEvent } from '@/utils/sceneData'
-import { clipGainOf, isLoopCue, kitGainsFor, routeClips, sfxSounds, type CueRoute, type CueSfx, soundClipGain } from '@/utils/sceneCueTable'
+import { clipGainOf, isLoopCue, kitGainsFor, routeClips, routePan, routeRate, sfxSounds, type CueRoute, type CueSfx, soundClipGain } from '@/utils/sceneCueTable'
 import { effectiveEvent, fireShot, MaterialPicker, resolveEventName } from '@/utils/cueEvents'
 import { runPosition } from '@/utils/sceneSegments'
 import { buildLoopSounds, LoopSoundPlayer, loopSoundLevel, type LoopSound } from '@/utils/sceneLoopSounds'
-import { buildLoopVoices, sendGain, shotVoices, withOverallGain, type LoopVoice, LEAD_MS, LOOKAHEAD, matchesAddress, RATE, routeTargets, SceneHapticMixer, type HapticDevice, type HelperSend, type StreamAck, type StreamDisplaced, type StreamLost } from '@/utils/sceneHaptics'
+import { buildLoopVoices, loopedAt, resampleClip, sendGain, shotVoices, withOverallGain, type LoopVoice, LEAD_MS, LOOKAHEAD, matchesAddress, RATE, routeTargets, SceneHapticMixer, type HapticDevice, type HelperSend, type StreamAck, type StreamDisplaced, type StreamLost } from '@/utils/sceneHaptics'
 import { SceneKitFire } from '@/utils/sceneKitFire'
 import { isStreamOpen } from '@/utils/openStreams'
 import { useSceneStrength } from '@/stores/sceneStrength'
@@ -94,9 +94,10 @@ export class SceneRuntime {
     this.unsubscribes.push(useSceneStore.subscribe(state => {
       // A new moment, another file, or a newly opened recording (a re-opened project revokes the old video URLs, even for
       // the same file names; its levels are new); not a mere rename of the items (firing overrides) or a firing gain
-      // edit (setFiringGains keeps the levels), which keep the video playing.
+      // edit (setFiringEdits keeps the levels), which keep the video playing.
       const newRecording = state.recorded?.full.levels !== prev.recorded?.full.levels
-      if (state.root !== prev.root || newRecording) this.fullTime = 0
+      // The same project's recording read again (the player app, after Studio changed it) goes on from where it is.
+      if (state.root !== prev.root || (newRecording && state.recordingFrom === 'open')) this.fullTime = 0
       if (state.cur !== prev.cur || state.root !== prev.root || newRecording || state.items[state.cur]?.file !== prev.items[prev.cur]?.file
         || (state.items !== prev.items && !state.items.length)) this.loadItem()
       if (state.table !== prev.table || state.lib !== prev.lib || state.projectKit !== prev.projectKit) this.rebuildLoops()
@@ -309,12 +310,25 @@ export class SceneRuntime {
     const s = useSceneStore.getState(), pb = useScenePlayback.getState(), name = routeClips(r)[0], clip = name === undefined ? undefined : s.table?.clips[name]
     if (!clip || name === undefined || !s.table) return 0
     // Each output plays its own bucket's clip_gain of the Kit (contracts cue-table §9.1: FIRE `events`, CLIP `stream_events`).
-    if (effectiveOutput(pb) === 'fire') return this.kitFire.test({ table: s.table, kit: kitGainsFor(s.projectKit?.clipGains, 'fire'), clip: name, at: r.at, gain: r.gain * pb.overallGain, devices: this.helper.devices, all: pb.allDevices })
+    // The route's fixed pan and rate (DEC-113; a route with panMap / rateMap: its fixed default, there is no input here).
+    if (effectiveOutput(pb) === 'fire') return this.kitFire.test({ table: s.table, kit: kitGainsFor(s.projectKit?.clipGains, 'fire'), clip: name, at: r.at, gain: r.gain * pb.overallGain, pan: routePan(r), devices: this.helper.devices, all: pb.allDevices })
     let p = s.pcm[name]
     if (!p) return 0
-    if (clip.loop) { const q = new Float32Array(RATE); for (let i = 0; i < RATE; i++) q[i] = p[i % p.length]; p = q }
+    const rate = routeRate(r)
+    if (clip.loop) p = loopedAt(p, rate, RATE)
+    else p = resampleClip(p, rate)
     const targets = routeTargets(r.at, undefined, pb.allDevices)
-    this.mixer.voices.push({ pcm: p, targets, gain: sendGain(clipGainOf(s.table, name, kitGainsFor(s.projectKit?.clipGains, 'clip')) * r.gain * pb.overallGain), start: performance.now() + LEAD_MS })
+    this.mixer.voices.push({ pcm: p, targets, gain: sendGain(clipGainOf(s.table, name, kitGainsFor(s.projectKit?.clipGains, 'clip')) * r.gain * pb.overallGain), start: performance.now() + LEAD_MS, pan: routePan(r) })
+    return this.helper.devices.filter(d => targets.some(tg => matchesAddress(tg, d.address))).length
+  }
+
+  /**
+   * Streams a clip that is not in the project yet (a sample in 「触覚の選択」, mono 16 kHz) to the devices of `at` now,
+   * always as CLIP (the Kit does not have it). Returns how many devices it reaches.
+   */
+  testPcm(pcm: Float32Array, at: string, clipGain = 1): number {
+    const pb = useScenePlayback.getState(), targets = routeTargets(at, undefined, pb.allDevices)
+    this.mixer.voices.push({ pcm, targets, gain: sendGain(clipGain * pb.overallGain), start: performance.now() + LEAD_MS, pan: 0 })
     return this.helper.devices.filter(d => targets.some(tg => matchesAddress(tg, d.address))).length
   }
 
@@ -344,7 +358,7 @@ export class SceneRuntime {
     if (shot.sound && !loop) this.playSfx(shot.sound, shot.soundGain, delay, false, 2 ** (shot.pitchSt / 12))
     if (this.firedListeners.size) {
       const materials = [...(shot.sound && !loop ? [shot.sound] : []), ...shot.routes.map(r => r.clip)]
-      const durSec = Math.max(shot.sound && !loop ? s.sfx[shot.sound]?.duration ?? 0 : 0, ...shot.routes.map(r => (s.pcm[r.clip]?.length ?? 0) / RATE))
+      const durSec = Math.max(shot.sound && !loop ? s.sfx[shot.sound]?.duration ?? 0 : 0, ...shot.routes.map(r => (s.pcm[r.clip]?.length ?? 0) / RATE / (r.rate ?? shot.rate)))
       const fired: FiredShot = { at: this.video.currentTime + delay * this.video.playbackRate, name: e.ref.variant ?? e.ref.cue, materials, durSec }
       if (materials.length) for (const l of this.firedListeners) l(fired)
     }
