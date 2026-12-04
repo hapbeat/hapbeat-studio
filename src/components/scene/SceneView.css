@@ -70,17 +70,20 @@
 .scene-overridden i { display: inline-block; width: 1.1em; text-align: center; font-style: normal; color: var(--text-muted); }
 /* The left gutter holds two marks: the timeline's drawn range (a purple line, one continuous line over its rows) and a
    moment of several firings (a thin square bracket joining its rows). Square ends only. */
-.scene-moments .scene-item { padding-left: 18px; }
-.scene-item.in-view::before { content: ''; position: absolute; left: 4px; width: 3px; top: 0; bottom: -1px; background: var(--accent-light); }
+.scene-moments .scene-item { margin-left: 16px; padding-left: 4px; }
+.scene-item.in-view::before { content: ''; position: absolute; left: -12px; width: 3px; top: 0; bottom: -1px; background: var(--accent-light); }
 .scene-item.in-view-first::before { top: 3px; }
 .scene-item.in-view-last::before { bottom: 3px; }
-.scene-item.grp::after { content: ''; position: absolute; left: 10px; width: 4px; top: 0; bottom: -1px; border-left: 1px solid var(--text-muted); }
+.scene-item.grp::after { content: ''; position: absolute; left: -6px; width: 4px; top: 0; bottom: -1px; border-left: 1px solid var(--text-muted); }
 .scene-item.grp-first::after { top: 50%; border-top: 1px solid var(--text-muted); }
 .scene-item.grp-last::after { bottom: 50%; border-bottom: 1px solid var(--text-muted); }
 .scene-item.grp-first.grp-last::after { top: 25%; bottom: 25%; }
 /* Rows inside what repeats now (the timeline's band colour), rows of selected firings (stronger). */
 .scene-item.repeat { background: rgba(61,214,208,.08); }
 .scene-item.chosen { background: rgba(124,196,255,.16); }
+/* Rows of the picked event (every firing a change of its haptic changes): its name stands out, the others' fade. */
+.scene-moments.has-pick .scene-item.firing:not(.same) .scene-name { opacity: .5; }
+.scene-item.same .scene-name { color: var(--text-primary); font-weight: 600; }
 /* Which moments the timeline shows: one fixed line over the rows, kept on top while the list scrolls. */
 .scene-moments-inview { position: sticky; top: 0; z-index: 2; height: 22px; line-height: 22px; padding: 0 12px; font-size: 12px; color: var(--text-muted);
   background: var(--bg-secondary); border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -279,7 +282,6 @@
 .scene-event-jitter label:has(.scene-jitter-range) { grid-template-columns: minmax(0, 1fr) auto auto; }
 .scene-jitter-range { display: inline-block; min-width: 92px; font-variant-numeric: tabular-nums; }
 /* 「触覚の選択」 (a video project, A1・A2): a wide button, then an inline list under it. */
-.scene-choose-btn { display: block; width: 100%; margin: 4px 0; padding: 6px 8px; font-size: 13px; font-weight: 600; color: var(--text-primary); background: var(--accent, #3b6fd8); border: 1px solid rgba(255,255,255,.15); border-radius: 4px; cursor: pointer; }
 .scene-chooser { margin: 4px 0 8px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.03); }
 .scene-chooser details { margin-top: 4px; }
 .scene-chooser summary { cursor: pointer; font-size: 12px; }
@@ -288,7 +290,13 @@
 .scene-chooser-row.on .scene-chooser-pick { color: var(--haptic-strong); }
 .scene-chooser-pick { flex: 1; min-width: 0; text-align: left; padding: 2px 4px; font-size: 12px; color: var(--text-primary); background: transparent; border: 1px solid transparent; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scene-chooser-pick:hover:not(:disabled) { border-color: rgba(255,255,255,.2); }
-.scene-chooser-mark { display: inline-block; width: 1.2em; }
+.scene-chooser-mark { display: inline-block; width: 1.2em; color: var(--text-muted); }
+.scene-chooser-row.on .scene-chooser-mark { color: var(--haptic-strong); }
+.scene-chooser-head { margin-top: 6px; font-size: 12px; font-weight: 600; }
+/* The row's buttons: fixed widths (ja / en labels differ), so the names stay aligned. */
+.scene-chooser-act { min-width: 4.5em; text-align: center; }
+.scene-chooser-act.primary { background: var(--accent-dim); border-color: var(--accent); }
+.scene-chooser-state { display: inline-block; min-width: 4.5em; text-align: center; font-size: 12px; color: var(--haptic-strong); }
 .scene-random-note { font-size: 12px; }
 
 /* 「動画から新規作成」 (DEC-119) */

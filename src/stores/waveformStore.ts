@@ -31,6 +31,11 @@ interface EditorState {
   ensureFolder: () => Promise<boolean>
   reconnectFolder: () => Promise<void>
   /**
+   * Opens `root` as the editor folder without the picker or the "make it an editor folder?" question, and remembers
+   * it: a folder Studio made for this (a Scene video project's `editor/`). Call from a user action. False when busy.
+   */
+  adoptMadeFolder: (root: FileSystemDirectoryHandle) => Promise<boolean>
+  /**
    * The confirmed editor folder. Every writer into the editor folder (project, UI settings sync, activity log,
    * rating drafts, material adjust, agent guide / knowledge / outbox, scene overrides) goes through this, so it is
    * the single "editor folder ready" guard: it is set only after the folder is confirmed as an editor folder.
@@ -150,6 +155,20 @@ export const useWaveformStore = create<EditorState>((set, get) => {
       try {
         if (await root.requestPermission({mode: 'readwrite'}) === 'granted') await adoptFolder(root)
       } catch (error) { get().setError(error) }
+      finally { set({ isProcessing: false }) }
+    },
+    adoptMadeFolder: async root => {
+      if (get().isProcessing) return false
+      set({ isProcessing: true })
+      try {
+        if (get().folder && get().saveStatus !== 'saved') await get().save()
+        await saveChain
+        await root.getDirectoryHandle('haptic-knowledge', { create: true })
+        if (!await adoptFolder(root)) return false
+        set({ restored: true })
+        await saveDirectoryHandle(root, 'editordir')
+        return true
+      } catch (error) { get().setError(error); return false }
       finally { set({ isProcessing: false }) }
     },
     folder: null, folderPrompt: null, documents: [], clip: null, effects: [], exportAsMono: false,

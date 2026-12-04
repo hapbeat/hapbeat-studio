@@ -4,7 +4,7 @@ import { useSceneStore } from '@/stores/sceneStore'
 import { useSceneSettings } from '@/stores/sceneSettings'
 import { useAgentTrialStore } from '@/stores/agentTrialStore'
 import { useWaveformStore } from '@/stores/waveformStore'
-import { clockText, familyColor, isTick } from '@/utils/sceneData'
+import { clockText, familyColor, isTick, isVideoProject } from '@/utils/sceneData'
 import { addVariant, allEventKeys, effectiveEvent, parseEventKey, resolveEventName } from '@/utils/cueEvents'
 import { VARIANT_NAME, type CueTable } from '@/utils/sceneCueTable'
 import { HapticIcon, SoundIcon } from '@/components/common/KindIcon'
@@ -59,6 +59,8 @@ export function SceneMomentsPanel() {
   const selected = useSceneStrength(s => s.selected)
   const inView = useSceneTimelineRange(s => s.rows)
   const repeat = useSceneTimelineRange(s => s.repeat)
+  // A video project has no game to ask (「変更」 sends the agent a request): its firings change event in the 「発生」 panel.
+  const video = isVideoProject(lib)
   const rows = useMemo(() => data && lib ? firingRows(items, data.full.events, lib.ticks) : [], [items, data, lib])
   /** Each shown firing's recorded index (viewer-data events[i]); emitted firings have none. */
   const recordedOf = useMemo(() => new Map(data && edited ? [...shownIndexOf(data.full.events, edited.full.events)].map(([i, k]) => [k, i]) : []), [data, edited])
@@ -96,7 +98,7 @@ export function SceneMomentsPanel() {
   const chapters = data?.chapters ?? []
   const full = items.findIndex(it => it.kind === 'full')
   const inRepeat = (time: number) => !!repeat && time >= repeat[0] && time <= repeat[1]
-  return <div className="scene-moments">
+  return <div className={`scene-moments ${sel ? 'has-pick' : ''}`}>
     {chapters.length > 0 && <div className="scene-chapters">
       <div className="scene-chapters-head">{t('scene.chapters.heading')}</div>
       {chapters.map((c, i) => <div key={i} className={`scene-item scene-chapter ${i === chapter ? 'sel' : ''}`} title={t('scene.chapters.hint')}
@@ -122,7 +124,7 @@ export function SceneMomentsPanel() {
       {data && rows.map(row => {
         const k = row.index, ev = data.full.events[k] as OverriddenEvent, from = fromOf(ev), sentKey = `${from}@${atOf(k)}`
         const view = !!inView && row.num >= inView[0] && row.num <= inView[1]
-        const cls = ['scene-item', k === picked ? 'sel' : '', chosen.has(k) ? 'chosen' : '', inRepeat(ev.t) ? 'repeat' : '',
+        const cls = ['scene-item', 'firing', sel?.name === ev.name ? 'same' : '', k === picked ? 'sel' : '', chosen.has(k) ? 'chosen' : '', inRepeat(ev.t) ? 'repeat' : '',
           view ? 'in-view' : '', view && row.num === inView![0] ? 'in-view-first' : '', view && row.num === inView![1] ? 'in-view-last' : '',
           row.group ? 'grp' : '', row.group && row.group.first ? 'grp-first' : '', row.group && row.group.last ? 'grp-last' : ''].filter(Boolean).join(' ')
         const place = placeOf(table, [ev.name], ev.hand)
@@ -136,10 +138,10 @@ export function SceneMomentsPanel() {
             : ev.name}<small title={`${place.title}\n${t('scene.placeHint')}`}>{place.text}</small></span>
           <CueKinds table={table} name={ev.name} />
           <span className="scene-num">{`${ev.t.toFixed(2)}s`}</span>
-          <span className="scene-item-actions">
+          {!video && <span className="scene-item-actions">
             <button type="button" className="scene-icon-btn scene-open-editor" aria-expanded={open === k} title={`${t('scene.occ.reassignHint')}${sent[sentKey] ? `\n${t('scene.occ.sent')}` : ''}`}
               onClick={e => { e.stopPropagation(); e.currentTarget.blur(); setOpen(open === k ? null : k) }}>{sent[sentKey] ? `✓ ${t('scene.moment.change')}` : t('scene.moment.change')}</button>
-          </span>
+          </span>}
           {menu?.k === k && ev.from && <MenuPopup anchor={list} at={menu} onClose={() => setMenu(null)} className="scene-occ-form scene-row-menu">
             <button type="button" role="menuitem" className="scene-icon-btn" autoFocus title={t('scene.override.undoHint')}
               onClick={e => { e.stopPropagation(); setMenu(null)

@@ -87,6 +87,14 @@ export function WaveformEditor({ active }: { active: boolean }) {
     const shown = useEventStore.getState().preview
     if (shown?.plain && shown.event === key) useWaveformStore.getState().setSelectedRegion({ start: 0, end: shown.buffer.duration }, false, shown.buffer.duration)
   }, [eventFocusRequest, dockApi])
+  // Scene 「切る・調整」: the clip opened for adjusting, with the waveform and the effects (Trim …) in front.
+  const adjustRequest = useEventStore(state => state.adjustRequest)
+  const consumedAdjust = useRef(0)
+  useEffect(() => {
+    if (!adjustRequest || !dockApi || consumedAdjust.current === adjustRequest) return
+    consumedAdjust.current = adjustRequest
+    focusPanel(dockApi, 'waveform', t); focusPanel(dockApi, 'effects', t)
+  }, [adjustRequest, dockApi])
   /** A sound AI trial (target "sound") is auditioned on the PC only: no haptic targets while one is shown. */
   const auditionIsSound = useAgentTrialStore(state => {
     const shown = state.audition

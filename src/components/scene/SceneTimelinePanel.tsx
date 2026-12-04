@@ -53,6 +53,8 @@ const EXACT_LINE = 'rgba(0,0,0,.6)'
 const WHEEL_BURST_MS = 400
 /** Firings not of the shown moment (or not the selected cue) are dimmed to this, never less (they stay readable). */
 const DIMMED = 0.6
+/** While an event is picked: the other events' firings (fainter than DIMMED, still readable), and the dashed frame on its other firings. */
+const OTHER_EVENT = 0.3, SAME_EVENT = 'rgba(255,255,255,.85)'
 /** The repeat range's band and edge lines (distinct from the view, the selection and the lanes). */
 const REPEAT_FILL = 'rgba(61,214,208,.10)', REPEAT_EDGE = 'rgba(61,214,208,.75)'
 /** A firing no shown lane takes: a neutral marker (drawn so that every listed firing has a bar). */
@@ -287,7 +289,7 @@ export function SceneTimelinePanel() {
         for (let k = 0; k < events.length; k++) {
           const ev = events[k], untaken = !has(ev.name)
           if (untaken && (lane !== fallback || takenBy(ev.name))) continue
-          const picked = !!sel && sel.name === ev.name && sel.t != null && Math.abs(ev.t - sel.t) < 0.02
+          const same = !!sel && sel.name === ev.name, picked = same && sel!.t != null && Math.abs(ev.t - sel!.t) < 0.02
           const tick = isTick(ticks, ev.name) && !picked, key = shownKeys[k], emitted = isEmitted(ev)
           // Haptics: the app gain (a drag on the selection shows its ratio / time shift live); sound: the gain it plays at.
           const strength = lane === 'haptics' && !tick && !untaken ? gc.strength.get(key) ?? null : null
@@ -301,7 +303,8 @@ export function SceneTimelinePanel() {
           const wide = lane === 'haptics' && gain !== null, bw = wide ? (picked || chosen ? BAR_W_SELECTED : BAR_W) : picked || chosen ? 3 : 2, bx = wide ? x - bw / 2 : x - 1
           found.push({ x, half: wide ? bw / 2 + 0.5 : 0, y0, y1, name: ev.name, t: ev.t, lane, gain, strength, index, emitted })
           ctx.fillStyle = untaken ? UNTAKEN : color(ev.name)
-          ctx.globalAlpha = picked || chosen ? 1 : (sel && sel.t != null) || (it.kind === 'clip' && !ev.own) ? DIMMED : 1
+          // The picked event's firings (all of them: a change of its haptic changes each) stay bright, the others dim.
+          ctx.globalAlpha = picked || chosen || same ? 1 : sel ? OTHER_EVENT : it.kind === 'clip' && !ev.own ? DIMMED : 1
           if (tick) { ctx.fillRect(x, y1 - 6, 1, 6); continue }
           // A one-shot firing's bar: its gain × the lane height (1 at the lane top; above: clamped, with a cap — red when
           // the sent value is clipped; 0: dotted); a haptic bar has a 1 px line at its exact time.
@@ -320,6 +323,7 @@ export function SceneTimelinePanel() {
             ctx.fillStyle = untaken ? UNTAKEN : color(ev.name)
           }
           if (picked) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(bx - 2.5, y0 + 0.5, bw + 5, y1 - y0) }
+          else if (same && !emitted) { ctx.strokeStyle = SAME_EVENT; ctx.lineWidth = 1; ctx.setLineDash([3, 2]); ctx.strokeRect(bx - 2.5, y0 + 0.5, bw + 5, y1 - y0); ctx.setLineDash([]) }
           // Its moment number and name (the moments list's numbering), unless it would overlap the last label.
           if (x + 5 > labelEnd + 4 || picked) { ctx.fillText(sh.labels[k], x + 5, y0 + 12); labelEnd = x + 5 + sh.widths[k] }
         }

@@ -354,13 +354,12 @@ function Clips({ table, e, edit }: { table: CueTable; e: EffectiveEvent; edit: E
   const own = holdsField(table, e.ref, 'haptics')
   // Advanced (DEC-113): each route's fixed balance and pitch, shown on request (always for a route that has one).
   const [more, setMore] = useState(false)
-  // 「触覚の選択」 (a video project, A1・A2): the route whose chooser is open (past the last route: a new one).
-  const [choosing, setChoosing] = useState<number | null>(null)
+  // A video project (A1・A2): the event's haptic is chosen, tried, removed and cut in one place (SceneClipChooser).
   const video = isVideoProject(useSceneStore(s => s.lib))
   const key = eventKey(e.ref)
-  const chooser = (i: number) => video && own && choosing === i
-    ? <SceneClipChooser table={table} eventKey={key} cue={e.ref.cue} route={i} r={e.haptics[i]} onClose={() => setChoosing(null)} />
-    : video && own ? <button type="button" className="scene-choose-btn" onClick={ev => { ev.currentTarget.blur(); setChoosing(i) }}>{t('scene.chooser.open')}</button> : null
+  const chooser = (i: number) => video && own
+    ? <SceneClipChooser table={table} eventKey={key} cue={e.ref.cue} route={i} r={e.haptics[i]} onRemove={c => edit(tb => removeMaterial(tb, e.ref, 'haptic', i, c))} />
+    : null
   if (!own) return <div className="scene-sec">
     <h3 className="scene-kind-head held-elsewhere"><HapticIcon decorative />{t('events.repeat.clips')}
       {e.ref.variant === null && <GroupSwitch table={table} cue={e.ref.cue} field="haptics" edit={edit} buttonClass="scene-icon-btn" />}<HeldBy e={e} /></h3>
@@ -369,7 +368,7 @@ function Clips({ table, e, edit }: { table: CueTable; e: EffectiveEvent; edit: E
     <h3 className="scene-kind-head"><HapticIcon decorative />{t('events.repeat.clips')}
       {e.ref.variant === null && <GroupSwitch table={table} cue={e.ref.cue} field="haptics" edit={edit} buttonClass="scene-icon-btn" />}</h3>
     <OverrideBar table={table} e={e} field="haptics" edit={edit} />
-    {!e.haptics.length && <div className="scene-dim">{t('events.hapticNone')}</div>}
+    {!e.haptics.length && !video && <div className="scene-dim">{t('events.hapticNone')}</div>}
     {!e.haptics.length && chooser(0)}
     {e.haptics.map((r, i) => {
       const clips = routeClips(r), alternates = routeAlternates(r)
@@ -381,7 +380,7 @@ function Clips({ table, e, edit }: { table: CueTable; e: EffectiveEvent; edit: E
             : <span className="scene-dim">{r.gain}</span>}</label>
         {(more || r.pan !== undefined || r.rate !== undefined || r.panMap !== undefined || r.rateMap !== undefined) && <RouteBalancePitch r={r} own={own}
           onCommit={patch => edit(tb => updateOwnRoute(tb, e.ref, i, patch))} />}
-        {e.variation?.paired === true && i === 0
+        {video ? null : e.variation?.paired === true && i === 0
           ? <PairedList e={e} edit={edit} onPlay={(_, sound, clip) => {
             runtime.audio()
             if (sound) runtime.testSound({ sound, volume: e.sfx?.volume ?? 1 })
@@ -390,7 +389,7 @@ function Clips({ table, e, edit }: { table: CueTable; e: EffectiveEvent; edit: E
           : <MaterialList kind="haptic" items={clips} alternates={alternates} label={atLabel(r.at)} minItems={1}
             onStar={own ? (c, on) => edit(tb => setStarred(tb, e.ref, 'haptic', i, c, on)) : null} onRemove={own ? c => edit(tb => removeMaterial(tb, e.ref, 'haptic', i, c)) : null}
             onPlay={c => runtime.testRoute({ clip: c, at: r.at, gain: r.gain, pan: r.pan, rate: r.rate })} />}
-        {own && <select value="" aria-label={t('events.addClipMulti')} onChange={ev => { const x = ev.target.value; ev.target.blur(); if (x) edit(tb => addMaterial(tb, e.ref, 'haptic', i, x)) }}>
+        {own && !video && <select value="" aria-label={t('events.addClipMulti')} onChange={ev => { const x = ev.target.value; ev.target.blur(); if (x) edit(tb => addMaterial(tb, e.ref, 'haptic', i, x)) }}>
           <option value="">{t('events.addClipMulti')}</option>
           {clipsForCue(table, e.ref.cue).filter(c => !clips.includes(c) && !alternates.includes(c)).map(c => <option key={c} value={c}>{c}</option>)}
         </select>}
