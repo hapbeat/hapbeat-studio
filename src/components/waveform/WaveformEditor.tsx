@@ -87,7 +87,7 @@ export function WaveformEditor({ active }: { active: boolean }) {
     const shown = useEventStore.getState().preview
     if (shown?.plain && shown.event === key) useWaveformStore.getState().setSelectedRegion({ start: 0, end: shown.buffer.duration }, false, shown.buffer.duration)
   }, [eventFocusRequest, dockApi])
-  // Scene 「切る・調整」: the clip opened for adjusting, with the waveform and the effects (Trim …) in front.
+  // Scene 「調整」: the clip opened for adjusting, with the waveform and the effects (Trim …) in front.
   const adjustRequest = useEventStore(state => state.adjustRequest)
   const consumedAdjust = useRef(0)
   useEffect(() => {

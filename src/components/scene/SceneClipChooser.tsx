@@ -27,7 +27,7 @@ function samplePcm(m: SampleMeta): Promise<Float32Array> {
  * 「触覚」 of an event in a video project (A1・A2, one place): the clips the event's route `route` has — the one that
  * plays (★) and the earlier choices — then the project's other clips and Studio's sample library by category. A click
  * on a name only tries it (sent to the route's Hapbeats); 「追加」 makes it the clip that plays (the former stays in the
- * list above, 「使う」 brings it back), 「外す」 drops one, 「切る・調整」 opens it in the editor (Trim etc.; the result is
+ * list above, 「使う」 brings it back), 「外す」 drops one, 「調整」 opens it in the editor (Trim etc.; the result is
  * written back to the project's WAV). `route` may be past the last route: the first 「追加」 makes the route.
  */
 export function SceneClipChooser({ table, eventKey, cue, route, r, onRemove }: { table: CueTable; eventKey: string; cue: string; route: number; r: CueRoute | undefined; onRemove: (clip: string) => void }) {

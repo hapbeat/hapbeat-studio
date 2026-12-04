@@ -8,7 +8,7 @@ import { documentMessage } from '@/i18n/messages'
 export const PROJECT_EDITOR_DIR = 'editor'
 
 /**
- * Scene 「切る・調整」 (a video project's haptic clip `clip` of event `key`): the clip opens in the editor as an adjusted
+ * Scene 「調整」 (a video project's haptic clip `clip` of event `key`): the clip opens in the editor as an adjusted
  * material (eventEditing.openMaterialForAdjust: the effects — Trim, fade … — render back to the project's WAV, the
  * original kept), and the editor tab comes forward with its waveform and effects. Pending Scene edits are saved first
  * (a sample just added is a WAV still to write). The editor folder is the one set, else the project's `editor/`.
