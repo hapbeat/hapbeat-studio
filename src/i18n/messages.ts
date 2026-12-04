@@ -578,7 +578,7 @@ export const messages = defineMessages({
   'scene.chooser.added': { ja: '追加済み', en: 'Added' },
   'scene.chooser.addHint': { ja: 'このイベントの触覚にします（今の触覚は上の一覧に残ります）', en: 'Makes it this event’s haptic (the current one stays in the list above)' },
   'scene.chooser.adjust': { ja: '切る・調整', en: 'Trim / adjust' },
-  'scene.chooser.adjustHint': { ja: 'エディタで開きます。エフェクトの「Trim」で短くするなどすると、このプロジェクトの触覚に反映されます（元のファイルは残ります）。上の「Scene」タブで戻ります', en: 'Opens it in the editor. Trim it (effect 「Trim」) or adjust it and the change goes to this project’s haptic (the original is kept). Back with the 「Scene」 tab.' },
+  'scene.chooser.adjustHint': { ja: 'エディタで開きます。波形の残したい所を選んで「編集」→「選択範囲を残す」で短くするなどすると、このプロジェクトの触覚に反映されます（元のファイルは残ります）。上の「Scene」タブで戻ります', en: 'Opens it in the editor. Select the part to keep and use Edit → Trim to selection (or other effects): the change goes to this project’s haptic (the original is kept). Back with the 「Scene」 tab.' },
   'scene.chooser.adjustUnsaved': { ja: '変更を保存できないため、エディタで開けませんでした', en: 'The changes could not be saved, so it was not opened in the editor' },
   'scene.chooser.adjustNoFolder': { ja: 'エディタのフォルダを用意できませんでした', en: 'The editor folder could not be set up' },
   'scene.chooser.play': { ja: '試し再生', en: 'Try' },
