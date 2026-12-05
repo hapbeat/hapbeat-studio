@@ -4,6 +4,7 @@ import { useSceneStore } from '@/stores/sceneStore'
 import { clipsForCue, routeAlternates, routeClips, type CueRoute, type CueTable } from '@/utils/sceneCueTable'
 import { RATE } from '@/utils/sceneHaptics'
 import { fetchSampleWav, loadSampleIndex, oneShotsByCategory, sampleClipGain, sampleClipName, type SampleMeta } from '@/utils/sceneSamples'
+import { stableOrder } from '@/utils/stableOrder'
 import { useScene } from './sceneContext'
 import { adjustClipInEditor } from './sceneEditorBridge'
 
@@ -24,11 +25,20 @@ function samplePcm(m: SampleMeta): Promise<Float32Array> {
 }
 
 /**
+ * The order the rows of 「このイベントの触覚」 are shown in, per project folder + event + route, for the page. The cue
+ * table lists the clip that plays first and the earlier choices after it, so its order changes with every 「使用」; the
+ * rows must not (owner 2026-12-05: a list never moves its rows by itself). A project opened again starts from the
+ * table's order.
+ */
+const shownOrders = new Map<string, string[]>()
+
+/**
  * 「触覚」 of an event in a video project (A1・A2, one place): the clips the event's route `route` has — the one that
  * plays (★) and the earlier choices — then the project's other clips and Studio's sample library by category. A click
- * on a name only tries it (sent to the route's Hapbeats); 「追加」 makes it the clip that plays (the former stays in the
- * list above, 「使う」 brings it back), 「外す」 drops one, 「調整」 opens it in the editor (Trim etc.; the result is
- * written back to the project's WAV). `route` may be past the last route: the first 「追加」 makes the route.
+ * on a name only tries it (sent to the route's Hapbeats); 「追加」 makes it the clip that plays (it goes last in the list
+ * above, the former stays where it is; 「使用」 brings one back without moving a row), 「外す」 drops one, 「調整」 opens
+ * it in the editor (Trim etc.; the result is written back to the project's WAV). `route` may be past the last route:
+ * the first 「追加」 makes the route.
  */
 export function SceneClipChooser({ table, eventKey, cue, route, r, onRemove }: { table: CueTable; eventKey: string; cue: string; route: number; r: CueRoute | undefined; onRemove: (clip: string) => void }) {
   const { t } = useI18n()
@@ -36,10 +46,15 @@ export function SceneClipChooser({ table, eventKey, cue, route, r, onRemove }: {
   const [index, setIndex] = useState<SampleMeta[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const folder = useSceneStore(s => s.root?.name ?? '')
   useEffect(() => { loadSampleIndex(import.meta.env.BASE_URL).then(setIndex, e => setError(e instanceof Error ? e.message : String(e))) }, [])
   const at = r?.at ?? 'pos_neck', gain = r?.gain ?? 1
   const starred = r ? routeClips(r) : [], earlier = r ? routeAlternates(r) : []
   const used = [...starred, ...earlier]
+  // the rows' order: see shownOrders (set while rendering: the same input gives the same order)
+  const orderKey = `${folder}|${eventKey}|${route}`
+  const shown = stableOrder(shownOrders.get(orderKey), used)
+  shownOrders.set(orderKey, shown)
   const project = clipsForCue(table, cue).filter(c => !used.includes(c))
   const groups = index ? oneShotsByCategory(index) : []
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e))
@@ -70,7 +85,7 @@ export function SceneClipChooser({ table, eventKey, cue, route, r, onRemove }: {
     <div className="scene-dim">{t('scene.chooser.hint')}</div>
     {error && <div className="scene-dirty">{error}</div>}
     <div className="scene-chooser-head">{t('scene.chooser.used')}</div>
-    {used.length ? <ul className="scene-chooser-list">{used.map(c => {
+    {shown.length ? <ul className="scene-chooser-list">{shown.map(c => {
       const on = starred.includes(c)
       return row(c, c, () => play(c), <>
         {on ? <span className="scene-chooser-state">{t('scene.chooser.playing')}</span> : btn(t('scene.chooser.use'), () => choose(c), { title: t('scene.chooser.useHint') })}
